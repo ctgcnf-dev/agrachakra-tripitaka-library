@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>পবিত্র ত্রিপিটক — ভার্চুয়াল গ্রন্থাগার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;font-family:'Hind Siliguri',sans-serif;background:#f3e9d2;color:#3a2415}
+#c{position:fixed;inset:0;display:block;touch-action:none}
+.hud{position:fixed;z-index:10}
+#topbar{top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(#fff8eacc,#fff8ea00);pointer-events:none}
+#topbar .ttl{font-family:'Noto Serif Bengali',serif;font-weight:900;font-size:20px;color:#6d1f1f;text-shadow:0 1px #fff}
+#topbar .sp{flex:1}
+.btn{transition:all .22s cubic-bezier(.22,1,.36,1);pointer-events:auto;border:1px solid #c9a45c;background:#fffaf0ee;color:#6d1f1f;border-radius:999px;padding:8px 14px;font:600 14px 'Hind Siliguri';cursor:pointer;box-shadow:0 2px 8px #0002}
+.btn:active{transform:scale(.96)}
+#loc{left:12px;bottom:12px;background:#6d1f1fdd;color:#ffe9bd;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px}
+#hint{right:12px;bottom:12px;background:#fffaf0dd;border:1px solid #c9a45c;border-radius:12px;padding:7px 12px;font-size:12.5px;color:#6b4a22}
+#cross{left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;border:2px solid #6d1f1f;display:none;z-index:9;position:fixed}
+#hoverName{left:50%;top:54%;transform:translateX(-50%);background:#3a2415dd;color:#ffe9bd;padding:6px 16px;border-radius:999px;font-weight:600;display:none;white-space:nowrap}
+#joy{left:18px;bottom:64px;width:118px;height:118px;border-radius:50%;background:#fff8ea55;border:2px solid #c9a45caa;display:none;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#6d1f1fcc;border:2px solid #ffe9bd}
+@media(pointer:coarse){#joy{display:block}#hint{display:none}}
+.overlay{position:fixed;inset:0;z-index:20;display:none;opacity:0;transition:opacity .35s ease;align-items:center;justify-content:center;background:#2a180a55;backdrop-filter:blur(3px);padding:14px}
+.overlay.on{display:flex;opacity:1}.overlay .card{transform:translateY(14px) scale(.985);transition:transform .45s cubic-bezier(.22,1,.36,1)}.overlay.on .card{transform:none}
+.card{background:linear-gradient(#fffdf6,#fdf3dc);border:2px solid #c9a45c;border-radius:18px;box-shadow:0 18px 50px #0006;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:22px}
+.card h2{font-family:'Noto Serif Bengali',serif;color:#6d1f1f;margin:2px 0 6px;font-size:27px}
+.eyebrow{letter-spacing:2px;font-size:12px;font-weight:700;color:#a9761f}
+.x{float:right;border:0;background:#6d1f1f;color:#fff;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer}
+.bigbtn{display:block;width:100%;margin-top:14px;background:linear-gradient(#8c2b2b,#6d1f1f);color:#ffe9bd;border:0;border-radius:12px;padding:14px;font:700 17px 'Hind Siliguri';cursor:pointer}
+.ghostbtn{display:block;width:100%;margin-top:9px;background:#fff;border:1.5px solid #c9a45c;color:#6d1f1f;border-radius:12px;padding:11px;font:600 15px 'Hind Siliguri';cursor:pointer}
+#splash{background:linear-gradient(#fff6df8c,#f3e2bb8c);backdrop-filter:blur(7px) saturate(1.08);-webkit-backdrop-filter:blur(7px) saturate(1.08)}
+#splash .card{text-align:center;background:transparent;border:0;box-shadow:none}
+.loadWrap{max-width:340px;margin:22px auto 0}
+.loadMeta{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:#6d1f1f;font-size:14px;margin-bottom:7px}
+.loadMeta .pct{font-family:'Noto Serif Bengali',serif;font-size:19px;color:#a9761f}
+.loadTrack{height:12px;border-radius:999px;background:#fffaf0b8;border:1.5px solid #c9a45c;overflow:hidden;box-shadow:inset 0 1px 4px #6d1f1f33,0 2px 10px #0002}
+.loadFill{height:100%;width:4%;border-radius:999px;background:linear-gradient(90deg,#a9761f,#d9a441 55%,#8c2b2b);background-size:200% 100%;transition:width .35s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
+.loadFill:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff70 50%,transparent 70%);animation:loadShine 1.15s linear infinite}
+@keyframes loadShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#splash.ready .loadFill:after{display:none}
+#enter{transition:all .35s cubic-bezier(.22,1,.36,1)}
+#enter:disabled{opacity:.45;filter:grayscale(.55);cursor:wait;transform:scale(.985);box-shadow:none}
+#splash.ready #enter{box-shadow:0 10px 26px #6d1f1f55}
+#splash h1{font-family:'Noto Serif Bengali',serif;font-size:clamp(38px,8vw,64px);color:#6d1f1f;margin:4px 0;text-shadow:0 2px #fff}
+#splash p{font-size:17px;color:#5c3d1e;margin:4px 0}
+.keys{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;font-size:13px;color:#6b4a22}
+.keys span{background:#fffaf0;border:1px solid #c9a45c;border-radius:999px;padding:5px 12px}
+input.search{width:100%;padding:13px 16px;border:2px solid #c9a45c;border-radius:12px;font:500 16px 'Hind Siliguri';background:#fff;outline:none}
+.result{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e3cf9f;border-radius:12px;padding:11px 14px;margin-top:8px;font:600 15px 'Hind Siliguri';color:#3a2415;cursor:pointer}
+.result small{color:#a9761f;font-weight:600;white-space:nowrap}
+.secT{font-family:'Noto Serif Bengali',serif;color:#6d1f1f;font-size:19px;margin:16px 0 2px}
+#reader .card{max-width:900px;background:transparent;border:0;box-shadow:none;overflow:visible;padding:0}
+.spread{display:flex;position:relative;perspective:1800px;filter:drop-shadow(0 24px 45px #0008)}
+.spread:before{content:'';position:absolute;inset:-7px 6px -10px;border-radius:16px;background:repeating-linear-gradient(90deg,#e9dcc0 0 2px,#cbb98f 2px 3px);box-shadow:0 4px 0 #b89b62,0 8px 0 #e9dcc0;z-index:-1}
+.spread:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:46px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#7a5a2b33 42%,#3a241555 50%,#7a5a2b33 58%,transparent);pointer-events:none;z-index:3}
+.leaf{position:absolute;top:0;bottom:0;width:50%;z-index:4;pointer-events:none;transform-style:preserve-3d;will-change:transform}
+.leaf .face{position:absolute;inset:0;padding:30px 28px;backface-visibility:hidden;border:1px solid #d9c28d;overflow:hidden}
+.leaf .front{background:radial-gradient(ellipse 240px 160px at 24% 30%,rgba(168,116,52,.20),transparent 70%),linear-gradient(270deg,#e2c892,#f6e8c6 16%,#f7ead0)}
+.leaf .back{transform:rotateY(180deg);background:radial-gradient(ellipse 240px 160px at 76% 70%,rgba(150,100,44,.22),transparent 70%),linear-gradient(90deg,#e2c892,#f6e8c6 16%,#f7ead0)}
+.leaf .shade{position:absolute;inset:0;background:linear-gradient(90deg,transparent,#3a241540);opacity:0}
+.leaf h3{font-family:'Noto Serif Bengali',serif;color:#6d1f1f;text-align:center;margin:0 0 14px}
+.leaf .body{font-family:'Noto Serif Bengali',serif;font-size:var(--fs,18px);line-height:1.95;text-align:justify}
+@media(max-width:700px){.leaf{width:100%}.spread:after{display:none}}
+.page{flex:1;background:radial-gradient(ellipse 240px 150px at 18% 22%,rgba(168,116,52,.20),transparent 70%),radial-gradient(ellipse 300px 190px at 84% 78%,rgba(150,100,44,.22),transparent 70%),radial-gradient(circle 46px at 72% 16%,rgba(140,92,40,.20),transparent 70%),radial-gradient(circle 30px at 26% 86%,rgba(140,92,40,.18),transparent 70%),linear-gradient(90deg,#e2c892,#f4e3ba 12%,#f7ead0 55%,#ecd9ac);min-height:58vh;padding:30px 28px;border:1px solid #c8a869;box-shadow:inset 0 0 42px rgba(146,102,46,.35),inset 0 0 6px rgba(120,80,34,.45)}
+.page:first-child{border-radius:14px 4px 4px 14px;background:radial-gradient(ellipse 260px 170px at 80% 20%,rgba(168,116,52,.18),transparent 70%),radial-gradient(circle 52px at 22% 74%,rgba(140,92,40,.20),transparent 70%),linear-gradient(270deg,#e2c892,#f4e3ba 12%,#f7ead0 55%,#ecd9ac)}
+.page:last-child{border-radius:4px 14px 14px 4px}
+.page h3{font-family:'Noto Serif Bengali',serif;color:#6d1f1f;text-align:center;margin:0 0 14px}
+.page .body{font-family:'Noto Serif Bengali',serif;font-size:var(--fs,18px);line-height:1.95;text-align:justify;color:#4a3018}
+.pno{text-align:center;color:#a9761f;margin-top:16px;font-weight:600}
+.rbar{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+#reader .card{position:relative}
+.sideTurn{position:absolute;top:42%;transform:translateY(-50%);z-index:20;width:64px;height:64px;border-radius:50%;border:2px solid #c9a45c;background:linear-gradient(180deg,#8c2b2b,#6d1f1f);color:#ffe9bd;font-size:34px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 10px 24px #0007,inset 0 0 0 3px #ffe9bd33;display:flex;align-items:center;justify-content:center;transition:transform .18s,opacity .18s,background .18s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sideTurn:hover{transform:translateY(-50%) scale(1.08);background:linear-gradient(180deg,#a83a2f,#7a2525)}
+.sideTurn:active{transform:translateY(-50%) scale(.96)}
+.sideTurn:disabled{opacity:.32;cursor:default;transform:translateY(-50%)}
+.sideTurn small{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:700 12px 'Hind Siliguri';color:#6d1f1f;background:#fffaf0e8;border:1px solid #c9a45c;border-radius:999px;padding:2px 9px;white-space:nowrap}
+#rSidePrev{left:-78px}#rSideNext{right:-78px}
+@media(max-width:1080px){#rSidePrev{left:6px}#rSideNext{right:6px}.sideTurn{width:56px;height:56px;font-size:30px;background:linear-gradient(180deg,#8c2b2bee,#6d1f1fee)}}
+@media(max-width:700px){#rSidePrev{left:4px}#rSideNext{right:4px}.sideTurn{top:44%;width:52px;height:52px;font-size:28px}.sideTurn small{font-size:11px;padding:1px 7px}}
+@media(max-width:700px){.page:last-child{display:none}.page{border-radius:14px!important;min-height:62vh}#topbar .ttl{font-size:16px}.btn{padding:7px 10px;font-size:13px}}
+
+#progress{left:12px;top:58px;background:#fffaf0dd;border:1px solid #c9a45c;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;color:#6b4a22}
+#lookPrompt{left:50%;bottom:86px;transform:translateX(-50%);background:#6d1f1fdd;color:#ffe9bd;border-radius:999px;padding:9px 20px;font-weight:700;display:none;white-space:nowrap}
+.menuBtn{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e3cf9f;border-radius:12px;padding:14px 16px;margin-top:9px;font:600 16px 'Hind Siliguri';color:#3a2415;cursor:pointer}
+.menuBtn small{display:block;color:#a9761f;font-weight:600;font-size:13px}
+.result.sel{outline:3px solid #c9a45c;background:#fdf3dc}
+.atlasWrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:center}
+.hallChip{border:1.5px solid #c9a45c;background:#fff;border-radius:999px;padding:7px 14px;margin:4px;font:600 14px 'Hind Siliguri';cursor:pointer;color:#6d1f1f}
+.hallChip.on{background:#6d1f1f;color:#ffe9bd}
+.setRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #e3cf9f;font-weight:600}
+.setRow select{font:600 15px 'Hind Siliguri';padding:7px;border-radius:9px;border:1.5px solid #c9a45c;background:#fff}
+
+.toc{max-height:220px;overflow:auto;border:1px solid #e3cf9f;border-radius:12px;padding:8px;background:#fffdf6}
+.toc button{display:flex;justify-content:space-between;width:100%;border:0;background:transparent;padding:8px 10px;font:600 14.5px 'Hind Siliguri';color:#4a3018;cursor:pointer;border-radius:8px;text-align:left}
+.toc button:hover{background:#fdf3dc}.toc small{color:#a9761f}
+.rprog{height:8px;background:#fffaf0;border:1px solid #c9a45c;border-radius:99px;overflow:hidden;max-width:900px;margin:10px auto 0}
+.rprog i{display:block;height:100%;background:linear-gradient(90deg,#a9761f,#8c2b2b);transition:width .4s}
+.field{margin-top:10px}.field label{font-weight:700;color:#6d1f1f;font-size:14px}
+.field input,.field select,.field textarea{width:100%;margin-top:4px;padding:10px 12px;border:1.5px solid #c9a45c;border-radius:10px;font:500 15px 'Hind Siliguri';background:#fff}
+.field textarea{min-height:74px}
+.statRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.statRow span{background:#fff;border:1px solid #e3cf9f;border-radius:999px;padding:6px 12px;font-weight:700;color:#6d1f1f;font-size:13px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="hud" id="topbar"><div class="ttl">পবিত্র ত্রিপিটক</div><div class="sp"></div>
+<button class="btn" id="bSearch">খুঁজুন</button><button class="btn" id="bList">তালিকা</button><button class="btn" id="bShelf">আমার তাক</button><button class="btn" id="bAdmin">অ্যাডমিন</button><button class="btn" id="bMenu">মেনু</button></div>
+<div id="cross"></div><div class="hud" id="hoverName"></div>
+<div class="hud" id="loc">প্রবেশদ্বার</div><div class="hud" id="progress"></div><div class="hud" id="lookPrompt">চারদিকে তাকাতে ক্লিক করুন</div>
+<div class="hud" id="hint">W A S D — হাঁটুন · মাউস — তাকান · বইয়ে ক্লিক — খুলুন</div>
+<div class="hud" id="joy"><div id="joyKnob"></div></div>
+<div class="overlay on" id="splash"><div class="card">
+<div class="eyebrow">অগ্রচক্র গ্রন্থাগার</div><h1>পবিত্র ত্রিপিটক</h1>
+<p>বিনয়পিটক · সূত্রপিটক · অভিধর্মপিটক · অন্যান্য বৌদ্ধ ধর্মগ্রন্থ</p><p>হেঁটে হেঁটে গ্রন্থাগার ঘুরুন, তাক থেকে গ্রন্থ তুলে পড়ুন।</p>
+<div class="loadWrap" id="loadWrap" role="progressbar" aria-label="গ্রন্থাগার লোড হচ্ছে" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4">
+<div class="loadMeta"><span id="loadStatus">গ্রন্থাগার সাজানো হচ্ছে…</span><span class="pct" id="loadPct">৪%</span></div>
+<div class="loadTrack"><div class="loadFill" id="loadFill"></div></div></div>
+<button class="bigbtn" id="enter" disabled style="max-width:340px;margin:18px auto 0">লোড হচ্ছে…</button>
+<div class="keys"><span>WASD — হাঁটুন</span><span>মাউস — চারদিকে তাকান</span><span>বইয়ে ক্লিক — খুলুন</span><span>মোবাইলে জয়স্টিক</span></div>
+</div></div>
+
+<div class="overlay" id="pauseOv"><div class="card"><button class="x" data-close>✕</button>
+<div class="eyebrow">বিরতি</div><h2>গ্রন্থাগার মেনু</h2>
+<button class="menuBtn" id="pResume">ফিরে যান<small>হাঁটা চালিয়ে যান</small></button>
+<button class="menuBtn" id="pAtlas">মানচিত্র<small>কক্ষগুলোর মানচিত্র ও তালিকা</small></button>
+<button class="menuBtn" id="pCat">গ্রন্থতালিকা<small>নাম দিয়ে গ্রন্থ খুঁজুন</small></button>
+<button class="menuBtn" id="pShelf">আমার তাক<small>রেখে দেওয়া গ্রন্থ</small></button>
+<button class="menuBtn" id="pHow">কীভাবে ঘুরবেন<small>নিয়ন্ত্রণ ও নির্দেশনা</small></button>
+<button class="menuBtn" id="pAdmin">অ্যাডমিন<small>গ্রন্থ ও পাতা যোগ/সম্পাদনা</small></button>
+<button class="menuBtn" id="pSet">সেটিংস<small>গতি, লেখার আকার, মান</small></button>
+</div></div>
+<div class="overlay" id="atlasOv"><div class="card" style="max-width:760px"><button class="x" data-close>✕</button>
+<div class="eyebrow">মানচিত্র</div><h2>ত্রিপিটক গ্রন্থাগার</h2>
+<input class="search" id="hq" placeholder="কক্ষ খুঁজুন…">
+<div class="atlasWrap" id="atlasSvg" style="margin-top:12px"></div>
+<div id="hallChips" style="text-align:center"></div>
+<div id="hallDetail"></div>
+<button class="ghostbtn" id="atlasSimple">সহজ তালিকা দেখুন</button>
+</div></div>
+<div class="overlay" id="howOv"><div class="card"><button class="x" data-close>✕</button>
+<div class="eyebrow">নির্দেশনা</div><h2>কীভাবে ঘুরবেন</h2>
+<p><b>হাঁটা:</b> W A S D বা তীর চিহ্ন। মোবাইলে বাম দিকের জয়স্টিক।</p>
+<p><b>তাকানো:</b> মাউস নাড়ান, অথবা পর্দা টেনে ঘোরান।</p>
+<p><b>গ্রন্থ খোলা:</b> তাকের বইয়ে ক্লিক/ছোঁয়া দিন। কার্ড থেকে পড়া শুরু করুন, তাকের কাছে যান, বা নিজের তাকে রেখে দিন।</p>
+<p><b>কক্ষ:</b> বামে বিনয়পিটক, সামনে সূত্রপিটক, ডানে অভিধর্মপিটক, পেছনে অন্যান্য বৌদ্ধ ধর্মগ্রন্থ। সাইনবোর্ড দেখে এগোন। বইয়ে ক্লিক করলে গ্রন্থটি আলো ছড়িয়ে তাক থেকে ভেসে আপনার সামনে আসবে।</p>
+<p><b>মেনু:</b> Esc চাপলে বিরতি মেনু — মানচিত্র, গ্রন্থতালিকা, আমার তাক, সেটিংস।</p>
+</div></div>
+<div class="overlay" id="setOv"><div class="card"><button class="x" data-close>✕</button>
+<div class="eyebrow">সেটিংস</div><h2>পছন্দ ঠিক করুন</h2>
+<div class="setRow"><span>হাঁটার গতি</span><select id="setSpeed"><option value="2.4">ধীরে</option><option value="3.6" selected>স্বাভাবিক</option><option value="5.2">দ্রুত</option></select></div>
+<div class="setRow"><span>পাঠকের লেখার আকার</span><select id="setFont"><option value="16">ছোট</option><option value="18" selected>মাঝারি</option><option value="22">বড়</option></select></div>
+<div class="setRow"><span>ছবির মান</span><select id="setQual"><option value="1">হালকা (দ্রুত)</option><option value="1.75" selected>পরিষ্কার</option></select></div>
+</div></div>
+<div class="overlay" id="adminOv"><div class="card" style="max-width:680px"><button class="x" data-close>✕</button>
+<div class="eyebrow">অ্যাডমিন প্যানেল</div><h2>গ্রন্থ ও পাতা সম্পাদনা</h2>
+<p style="color:#6b4a22;margin:0">ধাপে ধাপে: গ্রন্থ বাছুন বা নতুন যোগ করুন → নাম/সেকশন/পাতা ঠিক করুন → সূচিপত্র লিখুন → নির্দিষ্ট পাতার লেখা বসান → সেভ করুন।</p>
+<div class="statRow" id="adminStats"></div>
+<div class="field"><label>১. গ্রন্থ বাছুন</label><select id="aBook"></select></div>
+<div class="field"><label>২. গ্রন্থের নাম</label><input id="aTitle"></div>
+<div class="field"><label>৩. সেকশন</label><select id="aSec"><option>বিনয়পিটক</option><option>সূত্রপিটক</option><option>অভিধর্মপিটক</option><option>অন্যান্য</option></select></div>
+<div class="field"><label>৪. মোট পাতা</label><input id="aPages" type="number" min="1"></div>
+<div class="field"><label>৫. পরিচিতি</label><textarea id="aDesc"></textarea></div>
+<div class="field"><label>৬. সূচিপত্র (প্রতি লাইনে: অধ্যায়ের নাম | পাতা নং)</label><textarea id="aToc"></textarea></div>
+<div class="field"><label>৭. নির্দিষ্ট পাতার লেখা — পাতা নং</label><input id="aPageNo" type="number" min="1" value="1"></div>
+<div class="field"><label>ওই পাতার লেখা</label><textarea id="aPageText" placeholder="পাতার লেখা এখানে বসান…"></textarea></div>
+<button class="bigbtn" id="aSave">সেভ করুন</button>
+<button class="ghostbtn" id="aNew">নতুন গ্রন্থ যোগ করুন</button>
+<button class="ghostbtn" id="aReset">এই গ্রন্থের সম্পাদনা মুছে আগের অবস্থায় ফেরান</button>
+<p id="aMsg" style="font-weight:700;color:#1f5c4d"></p></div></div>
+<div class="overlay" id="searchOv"><div class="card"><button class="x" data-close>✕</button>
+<div class="eyebrow">গ্রন্থতালিকা</div><h2>কোন গ্রন্থটি চান?</h2><p style="color:#6b4a22;margin:0 0 10px">↑ ↓ দিয়ে বেছে Enter চাপুন, অথবা ছুঁয়ে দিন।</p>
+<input class="search" id="q" placeholder="গ্রন্থের নাম লিখুন… যেমন ধর্মপদ"><div id="results"></div></div></div>
+<div class="overlay" id="listOv"><div class="card"><button class="x" data-close>✕</button>
+<div class="eyebrow">সব গ্রন্থ</div><h2>ত্রিপিটকের তালিকা</h2><div id="listBody"></div></div></div>
+<div class="overlay" id="catOv"><div class="card"><button class="x" data-close>✕</button>
+<div class="eyebrow" id="catSec"></div><h2 id="catTitle"></h2>
+<p id="catMeta" style="color:#6b4a22"></p><p id="catDesc"></p><div class="statRow" id="catStats"></div><h3 style="color:#6d1f1f;margin:14px 0 6px">সূচিপত্র</h3><div class="toc" id="catToc"></div>
+<button class="bigbtn" id="catRead">পড়া শুরু করুন</button>
+<button class="ghostbtn" id="catGo">তাকের কাছে যান</button>
+<button class="ghostbtn" id="catPin">আমার তাকে রাখুন</button></div></div>
+<div class="overlay" id="reader"><div class="card">
+<button class="sideTurn" id="rSidePrev" aria-label="আগের পাতা" title="আগের পাতা">‹<small>আগের পাতা</small></button>
+<button class="sideTurn" id="rSideNext" aria-label="পরের পাতা" title="পরের পাতা">›<small>পরের পাতা</small></button>
+<div class="spread" id="spread"><div class="leaf" id="leaf" style="display:none"><div class="face front"><h3 id="leafT1"></h3><div class="body" id="leafB1"></div><div class="shade"></div></div><div class="face back"><h3 id="leafT2"></h3><div class="body" id="leafB2"></div><div class="shade"></div></div></div><div class="page"><h3 id="rTitle1"></h3><div class="body" id="rBody1"></div><div class="pno" id="rNo1"></div></div>
+<div class="page"><h3 id="rTitle2"></h3><div class="body" id="rBody2"></div><div class="pno" id="rNo2"></div></div></div>
+<div class="rprog"><i id="rProgFill" style="width:0%"></i></div><div class="rbar"><button class="btn" id="rToc">সূচিপত্র</button><input id="rGoto" inputmode="numeric" placeholder="পাতা নং" style="width:92px;padding:8px 12px;border:1px solid #c9a45c;border-radius:999px;font:600 14px 'Hind Siliguri'"><button class="btn" id="rGo">যান</button><button class="btn" id="rMark">পাতা বুকমার্ক</button></div><div class="rbar"><button class="btn" id="rPrev">← আগের পাতা</button><button class="btn" id="rFontM">অ−</button><button class="btn" id="rFontP">অ+</button><button class="btn" id="rPin">বুকমার্ক</button><button class="btn" id="rNext">পরের পাতা →</button><button class="btn" data-close>বন্ধ করুন</button></div>
+</div></div>
+<script>
+/* Loading screen: runs before the 3D module arrives; bar creeps toward 88%
+   while assets (engine, fonts, scene) load, module completes it to 100%. */
+(function(){
+ const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+ let pct=4,done=false;
+ window.__libReady=new Promise(res=>window.__libReadyResolve=res);
+ window.__loadProgress=(p,status)=>{
+   pct=Math.max(pct,Math.min(100,Math.round(p)));
+   const fill=document.getElementById('loadFill'),pc=document.getElementById('loadPct'),
+         st=document.getElementById('loadStatus'),wrap=document.getElementById('loadWrap');
+   if(fill)fill.style.width=pct+'%';
+   if(pc)pc.textContent=bn(pct)+'%';
+   if(st&&status)st.textContent=status;
+   if(wrap)wrap.setAttribute('aria-valuenow',pct);
+   if(pct>=100&&!done){done=true;clearInterval(timer);
+     const sp=document.getElementById('splash'),btn=document.getElementById('enter');
+     if(sp)sp.classList.add('ready');
+     if(btn){btn.disabled=false;btn.textContent='গ্রন্থাগারে প্রবেশ করুন'}
+     if(window.__libReadyResolve)window.__libReadyResolve()}
+ };
+ const stages=[[18,'গ্রন্থাগার সাজানো হচ্ছে…'],[42,'তাক ও গ্রন্থ বসানো হচ্ছে…'],
+               [66,'মোমবাতি ও আলো জ্বালানো হচ্ছে…'],[88,'শেষ মুহূর্তের প্রস্তুতি…']];
+ const timer=setInterval(()=>{
+   if(done)return;
+   pct+=Math.max(.4,(88-pct)*.055);
+   const st=stages.find(s=>pct<s[0])||stages[stages.length-1];
+   window.__loadProgress(pct,st[1]);
+ },130);
+ window.__loadProgress(4,'গ্রন্থাগার সাজানো হচ্ছে…');
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const DATA={"বিনয়পিটক":[["পারাজিকা",74],["পাচিত্তিয়",46],["ভিক্ষুণী-বিভঙ্গ",36],["মহাবর্গ",80],["চূলবর্গ",82],["পরিবার",60]],
+"সূত্রপিটক":[["শীলস্কন্ধ-বর্গ",24],["মহাবর্গ",24],["পাথিক-বর্গ",27],["মূল-পঞ্চাশ",41],["মধ্যম-পঞ্চাশ",38],["উপরি-পঞ্চাশ",23],["সগাথা-বর্গ",37],["নিদান-বর্গ",40],["স্কন্ধ-বর্গ",42],["ষড়ায়তন-বর্গ",76],["মহাবর্গ",99],["একক নিপাত",10],["দ্বিক নিপাত",8],["ত্রিক নিপাত",32],["চতুষ্ক নিপাত",43],["পঞ্চক নিপাত",49],["ষষ্ঠক নিপাত",36],["সপ্তক নিপাত",25],["অষ্টক নিপাত",27],["নবক নিপাত",21],["দশক নিপাত",56],["একাদশক নিপাত",11],["খুদ্দকপাঠ",2],["ধর্মপদ",7],["উদান",15],["ইতিবুত্তক",10],["সূত্রনিপাত",20],["বিমানকাহিনি",19],["প্রেতকাহিনি",13],["থেরগাথা",22],["থেরীগাথা",8],["অপদান (১ম খণ্ড)",58],["অপদান (২য় খণ্ড)",40],["বুদ্ধবংশ",12],["চরিয়াপিটক",6],["জাতক (১ম খণ্ড)",67],["জাতক (২য় খণ্ড)",63],["জাতক (৩য় খণ্ড)",68],["জাতক (৪র্থ খণ্ড)",60],["জাতক (৫ম খণ্ড)",58],["জাতক (৬ষ্ঠ খণ্ড)",76],["মহানির্দেশ",39],["চূলনির্দেশ",30],["প্রতিসম্ভিদামার্গ",60],["মিলিন্দ-প্রশ্ন",60],["নেত্তিপ্রকরণ",29],["পিটকোপদেশ",21]],
+"অভিধর্মপিটক":[["ধর্মসঙ্গণী",36],["বিভঙ্গ",65],["ধাতুকথা",15],["পুদ্গল প্রজ্ঞপ্তি",8],["কথাবত্থু",89],["যমক (১ম খণ্ড)",26],["যমক (২য় খণ্ড)",36],["যমক (৩য় খণ্ড)",36],["পট্ঠান (১ম খণ্ড)",62],["পট্ঠান (২য় খণ্ড)",73],["পট্ঠান (৩য় খণ্ড)",99],["পট্ঠান (৪র্থ খণ্ড)",104],["পট্ঠান (৫ম খণ্ড)",71]],
+"অন্যান্য":[["বিশুদ্ধিমার্গ",120],["অভিধর্মার্থ সংগ্রহ",48],["বোধিচর্যাবতার",64],["ললিতবিস্তর",96],["সদ্ধর্মপুণ্ডরীক",110],["হৃদয় সূত্র",6],["বজ্রচ্ছেদিকা",18],["মহাপরিনির্বাণ সূত্র",72],["ধম্মচক্কপবত্তন সূত্র",8],["মঙ্গল সূত্র",6],["রতন সূত্র",6],["করণীয় মৈত্রী সূত্র",6]]};
+const SEC_COLOR={"বিনয়পিটক":0x7a2e2e,"সূত্রপিটক":0x1f5c4d,"অভিধর্মপিটক":0x274b73,"অন্যান্য":0x6e3a5c};
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const books=[];Object.entries(DATA).forEach(([sec,arr])=>arr.forEach(([title,pages],i)=>books.push({id:books.length,sec,title,pages,idx:i})));
+let adminData={};try{adminData=JSON.parse(localStorage.getItem('tripitaka-admin')||'{}')}catch(e){}
+(adminData.added||[]).forEach(b=>books.push({id:books.length,sec:b.sec,title:b.title,pages:b.pages,idx:99,added:true}));
+books.forEach(b=>{const o=(adminData.over||{})[b.id];if(o)Object.assign(b,o)});
+const KNOWN_TOC={'ধর্মপদ':['যমক বর্গ','অপ্পমাদ বর্গ','চিত্ত বর্গ','পুপ্ফ বর্গ','বাল বর্গ','পণ্ডিত বর্গ','অরহন্ত বর্গ','সহস্স বর্গ','পাপ বর্গ','দণ্ড বর্গ','জরা বর্গ','অত্ত বর্গ','লোক বর্গ','বুদ্ধ বর্গ','সুখ বর্গ','পিয় বর্গ','কোধ বর্গ','মল বর্গ','ধম্মট্ঠ বর্গ','মগ্গ বর্গ','পকিন্নক বর্গ','নিরয় বর্গ','নাগ বর্গ','তণ্হা বর্গ','ভিক্ষু বর্গ','ব্রাহ্মণ বর্গ'],
+'খুদ্দকপাঠ':['সরণগমন','দস সিক্খাপদ','দ্বত্তিংসাকার','কুমারপঞ্হ','মঙ্গল সূত্র','রতন সূত্র','তিরোকুড্ড সূত্র','নিধিকণ্ড সূত্র','মেত্ত সূত্র'],
+'মঙ্গল সূত্র':['মঙ্গল সূত্র'], 'রতন সূত্র':['রতন সূত্র'],'করণীয় মৈত্রী সূত্র':['মৈত্রী সূত্র'],'হৃদয় সূত্র':['হৃদয় সূত্র']};
+function tocOf(b){if(b.toc&&b.toc.length)return b.toc;
+ const names=KNOWN_TOC[b.title]||null;
+ const n=names?names.length:Math.max(3,Math.min(12,Math.round(b.pages/8)));
+ const arr=[];for(let i=0;i<n;i++){const start=1+Math.floor(i*b.pages/n);
+  arr.push({t:names?names[i]:`${b.title} — অধ্যায় ${bn(i+1)}`,p:start})}
+ return arr}
+function chapterAt(b,p){const t=tocOf(b);let c=t[0];t.forEach(e=>{if(p+1>=e.p)c=e});return c}
+function totalPages(){return books.reduce((a,b)=>a+b.pages,0)}
+
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf7ecd2);scene.fog=new THREE.Fog(0xf7ecd2,34,75);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,120);
+let yaw=0,pitch=0,yawT=0,pitchT=0;const vel=new THREE.Vector3();let bobAmp=0,roll=0;const pos=new THREE.Vector3(0,1.7,17.5);
+scene.add(new THREE.HemisphereLight(0xfff6e0,0xc9a45c,1.2));
+const sun=new THREE.DirectionalLight(0xfff2d8,1.6);sun.position.set(10,16,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;sun.shadow.bias=-0.0004;scene.add(sun);
+const M=c=>new THREE.MeshLambertMaterial({color:c});
+const colliders=[];
+function box(w,h,d,c,x,y,z,ry=0,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='number'?M(c):c);m.position.set(x,y,z);m.rotation.y=ry;parent.add(m);return m}
+const texRedraws=[];
+function textTex(text,w,h,bg,fg,font,sub){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');const draw=()=>{
+g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=fg;g.lineWidth=6;g.strokeRect(10,10,w-20,h-20);
+g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=font;g.fillText(text,w/2,sub?h/2-28:h/2);
+if(sub){g.font='600 36px "Hind Siliguri"';g.fillText(sub,w/2,h/2+48)}};draw();const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;texRedraws.push(()=>{draw();t.needsUpdate=true});return t}
+function sign(text,sub,x,y,z,ry,w=7){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.24),
+new THREE.MeshBasicMaterial({map:textTex(text,1024,246,'#6d1f1f','#ffe9bd','900 96px "Noto Serif Bengali"',sub)}));
+m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(48,44),M(0xe8d9b8));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+for(let i=-5;i<=5;i++){box(.08,.012,44,0xcbb27e,i*4.4,.006,0);box(48,.012,.08,0xcbb27e,0,.006,i*4.4)}
+box(48,7,.4,0xf3e3c0,0,3.5,-20.2);box(.4,7,44,0xf3e3c0,-23.2,3.5,0);box(.4,7,44,0xf3e3c0,23.2,3.5,0);box(48,7,.4,0xf3e3c0,0,3.5,20.2);
+box(48,.35,44,0xe6d0a4,0,7.1,0);
+for(let i=-2;i<=2;i++)box(48,.3,.5,0x8a5a2b,0,6.8,i*8);
+function window_(x,y,z,ry){const g=new THREE.Group();
+g.add(new THREE.Mesh(new THREE.PlaneGeometry(2.4,4.4),new THREE.MeshBasicMaterial({color:0xbfe3f2})));
+const arch=new THREE.Mesh(new THREE.CircleGeometry(1.2,24,0,Math.PI),new THREE.MeshBasicMaterial({color:0xbfe3f2}));arch.position.y=2.2;g.add(arch);
+box(.12,4.4,.06,0x8a5a2b,0,0,.04,0,g);box(2.4,.12,.06,0x8a5a2b,0,0,.04,0,g);
+g.position.set(x,y,z);g.rotation.y=ry;scene.add(g)}
+[-16,-8,0,8,16].forEach(x=>window_(x,3.6,-19.95,0));
+[-12,0,12].forEach(z=>{window_(-22.95,3.6,z,Math.PI/2);window_(22.95,3.6,z,-Math.PI/2)});
+[-14,14].forEach(x=>[-12,-4,4,12].forEach(z=>{const col=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,7,14),M(0xe9d6ae));col.position.set(x,3.5,z);scene.add(col);
+box(1.15,.35,1.15,0xc9a45c,x,6.6,z);box(1.15,.35,1.15,0xc9a45c,x,.18,z);colliders.push({x,z,r:.8})}));
+[-6.5,6.5].forEach(x=>[-6,4].forEach(z=>{box(3.4,.14,1.5,0x8a5a2b,x,1.02,z);
+[[-1.5,-.6],[1.5,-.6],[-1.5,.6],[1.5,.6]].forEach(([dx,dz])=>box(.14,1,.14,0x6e451f,x+dx,.5,z+dz));
+box(.7,.1,.5,0x7a2e2e,x-.7,1.14,z,.4);box(.6,.09,.45,0x1f5c4d,x+.8,1.13,z,-.3);colliders.push({x,z,r:1.9})}));
+box(.9,1.25,.6,0x8a5a2b,0,.62,12);const lect=box(1.1,.08,.8,0xa9761f,0,1.32,12);lect.rotation.x=-.35;colliders.push({x:0,z:12,r:.95});
+sign('পবিত্র ত্রিপিটক','বিনয়পিটক · সূত্রপিটক · অভিধর্মপিটক · অন্যান্য',0,5.9,-19.9,0,11);
+/* shelves + books */
+const bookMeshes=[];const fillerCols=[0x9c4a2f,0x2e6b5e,0x33526e,0xb08a3e,0x6e3a5c,0x7a5a2b,0x8c2b2b,0x3f6b35];
+function coverTex(book,front){const cv=document.createElement('canvas');cv.width=384;cv.height=512;const g=cv.getContext('2d');const draw=()=>{
+const base='#'+SEC_COLOR[book.sec].toString(16).padStart(6,'0');g.fillStyle=base;g.fillRect(0,0,384,512);
+for(let i=0;i<2600;i++){g.fillStyle=`rgba(${Math.random()>.5?255:0},${Math.random()>.5?230:10},180,${Math.random()*.05})`;g.fillRect(Math.random()*384,Math.random()*512,1.6,1.6)}
+const grd=g.createLinearGradient(0,0,384,512);grd.addColorStop(0,'rgba(255,240,200,.20)');grd.addColorStop(.5,'rgba(0,0,0,0)');grd.addColorStop(1,'rgba(0,0,0,.30)');g.fillStyle=grd;g.fillRect(0,0,384,512);
+g.strokeStyle='#d9b96a';g.lineWidth=5;g.strokeRect(24,24,336,464);g.lineWidth=1.6;g.strokeRect(38,38,308,436);
+[[24,24],[360,24],[24,488],[360,488]].forEach(([x,y])=>{g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillStyle='#d9b96a';g.fillRect(-9,-9,18,18);g.restore()});
+g.strokeStyle='#e8cd8a';g.lineWidth=3;g.beginPath();g.arc(192,150,58,0,7);g.stroke();g.beginPath();g.arc(192,150,46,0,7);g.stroke();
+for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(192,150);g.lineTo(192+46*Math.cos(a),150+46*Math.sin(a));g.stroke()}
+g.fillStyle='#ffe9bd';g.textAlign='center';g.font='600 25px "Hind Siliguri"';g.fillText(book.sec,192,258);
+g.font='900 52px "Noto Serif Bengali"';const words=book.title.split(' ');let lines=[''],li=0;
+words.forEach(w=>{if(g.measureText(lines[li]+' '+w).width>290){lines.push(w);li++}else lines[li]=(lines[li]+' '+w).trim()});
+lines.slice(0,3).forEach((ln,i)=>g.fillText(ln,192,322+i*60));
+g.fillStyle='#d9b96a';g.fillRect(122,452,140,3)
+ /* aged leather: stains, cracks, worn pale edges, scuffs */
+ for(let i=0;i<26;i++){const x=Math.random()*384,y=Math.random()*512,r=18+Math.random()*70;
+  const gr=g.createRadialGradient(x,y,2,x,y,r);
+  gr.addColorStop(0,`rgba(30,16,6,${.10+Math.random()*.20})`);gr.addColorStop(1,'rgba(30,16,6,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ for(let i=0;i<14;i++){const x=Math.random()*384,y=Math.random()*512,r=10+Math.random()*42;
+  const gr=g.createRadialGradient(x,y,1,x,y,r);
+  gr.addColorStop(0,`rgba(238,214,170,${.08+Math.random()*.14})`);gr.addColorStop(1,'rgba(238,214,170,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ g.strokeStyle='rgba(20,10,4,.35)';
+ for(let i=0;i<34;i++){g.lineWidth=.7+Math.random();g.beginPath();
+  let x=Math.random()*384,y=Math.random()*512;g.moveTo(x,y);
+  for(let k=0;k<4;k++){x+=26-Math.random()*52;y+=26-Math.random()*52;g.lineTo(x,y)}g.stroke()}
+ const eg=g.createLinearGradient(0,0,384,0);
+ eg.addColorStop(0,'rgba(240,220,180,.5)');eg.addColorStop(.06,'rgba(240,220,180,0)');
+ eg.addColorStop(.94,'rgba(240,220,180,0)');eg.addColorStop(1,'rgba(240,220,180,.5)');
+ g.fillStyle=eg;g.fillRect(0,0,384,512);
+ const eg2=g.createLinearGradient(0,0,0,512);
+ eg2.addColorStop(0,'rgba(240,220,180,.45)');eg2.addColorStop(.05,'rgba(240,220,180,0)');
+ eg2.addColorStop(.95,'rgba(240,220,180,0)');eg2.addColorStop(1,'rgba(240,220,180,.5)');
+ g.fillStyle=eg2;g.fillRect(0,0,384,512);
+ for(let i=0;i<60;i++){g.fillStyle=`rgba(245,228,190,${.25+Math.random()*.5})`;
+  const edge=Math.random()<.5;g.fillRect(edge?Math.random()*10:374+Math.random()*10,Math.random()*512,2+Math.random()*5,1+Math.random()*3)}
+};draw();
+const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;texRedraws.push(()=>{draw();t.needsUpdate=true});return t}
+function pageEdgeTex(){const cv=document.createElement('canvas');cv.width=256;cv.height=256;const g=cv.getContext('2d');
+g.fillStyle='#e8d3a4';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=3){g.fillStyle=y%9?'rgba(160,130,80,.35)':'rgba(120,90,50,.55)';g.fillRect(0,y,256,1)}
+for(let i=0;i<22;i++){const x=Math.random()*256,y=Math.random()*256,r=14+Math.random()*58;
+const gr=g.createRadialGradient(x,y,2,x,y,r);
+gr.addColorStop(0,`rgba(150,104,44,${.16+Math.random()*.26})`);gr.addColorStop(1,'rgba(150,104,44,0)');
+g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+for(let i=0;i<40;i++){g.fillStyle=`rgba(120,80,34,${.2+Math.random()*.4})`;
+g.beginPath();g.arc(Math.random()*256,Math.random()*256,1+Math.random()*3.4,0,7);g.fill()}
+const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t}
+const PAGE_EDGE=pageEdgeTex();
+function spineTex(book){const cv=document.createElement('canvas');cv.width=160;cv.height=512;const g=cv.getContext('2d');const draw=()=>{
+const base='#'+SEC_COLOR[book.sec].toString(16).padStart(6,'0');g.fillStyle=base;g.fillRect(0,0,160,512);
+for(let i=0;i<900;i++){g.fillStyle=`rgba(255,235,190,${Math.random()*.06})`;g.fillRect(Math.random()*160,Math.random()*512,1.4,1.4)}
+const grd=g.createLinearGradient(0,0,160,0);grd.addColorStop(0,'rgba(0,0,0,.42)');grd.addColorStop(.28,'rgba(255,240,200,.22)');grd.addColorStop(.55,'rgba(0,0,0,0)');grd.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=grd;g.fillRect(0,0,160,512);
+[26,52,460,486].forEach(y=>{g.fillStyle='#d9b96a';g.fillRect(8,y,144,y%2?3:6)});
+[92,420].forEach(y=>{g.save();g.translate(80,y);g.rotate(Math.PI/4);g.strokeStyle='#e8cd8a';g.lineWidth=3;g.strokeRect(-15,-15,30,30);g.restore()});
+g.save();g.translate(80,256);g.rotate(-Math.PI/2);g.textAlign='center';g.textBaseline='middle';
+let fs=46;g.font=`900 ${fs}px "Noto Serif Bengali"`;
+while(g.measureText(book.title).width>300&&fs>22){fs-=3;g.font=`900 ${fs}px "Noto Serif Bengali"`}
+g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=3;g.shadowOffsetY=2;g.fillStyle='#f7df9e';g.fillText(book.title,0,0);
+g.shadowColor='transparent';g.fillStyle='rgba(255,246,214,.85)';g.fillText(book.title,0,-1);g.restore()
+ for(let i=0;i<16;i++){const y=Math.random()*512,r=14+Math.random()*46;
+  const gr=g.createRadialGradient(80,y,2,80,y,r);
+  gr.addColorStop(0,`rgba(28,14,5,${.12+Math.random()*.22})`);gr.addColorStop(1,'rgba(28,14,5,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(80,y,r,0,7);g.fill()}
+ g.fillStyle='rgba(242,224,186,.55)';g.fillRect(0,0,160,7);g.fillRect(0,505,160,7);
+ g.fillStyle='rgba(242,224,186,.35)';g.fillRect(0,0,6,512);g.fillRect(154,0,6,512);
+ g.strokeStyle='rgba(20,10,4,.4)';
+ for(let i=0;i<20;i++){g.lineWidth=.7;g.beginPath();let x=20+Math.random()*120,y=Math.random()*512;
+  g.moveTo(x,y);g.lineTo(x+16-Math.random()*32,y+30-Math.random()*60);g.stroke()}
+};draw();
+const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;texRedraws.push(()=>{draw();t.needsUpdate=true});return t}
+function shelfUnit(cx,cz,ry,secBooks,sec){
+ const g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=ry;scene.add(g);
+ const W=5.2,H=3.3,D=.55,wood=0x7c4f24,dark=0x5f3a17;
+ box(W,H,.08,dark,0,H/2,-D/2,0,g);box(.14,H,D,wood,-W/2,H/2,0,0,g);box(.14,H,D,wood,W/2,H/2,0,0,g);
+ box(W+.25,.18,D+.15,wood,0,H+.05,0,0,g);box(W+.2,.22,D+.12,wood,0,.11,0,0,g);
+ const rows=[.62,1.52,2.42];rows.forEach(y=>box(W,.09,D,wood,0,y-.42,0,0,g));
+ /* section books on middle+lower rows, filler elsewhere */
+ let bi=0;const perRow=Math.ceil(secBooks.length/2);
+ rows.forEach((y,row)=>{
+   let x=-W/2+.35;
+   const mine=row<2?secBooks.slice(row*perRow,(row+1)*perRow):[];
+   mine.forEach(book=>{const w=.3+((book.id*37)%10)/90,h=.72;
+     const cover=new THREE.MeshStandardMaterial({map:coverTex(book),roughness:.62,metalness:.08});
+     const pages=new THREE.MeshStandardMaterial({map:PAGE_EDGE,roughness:.95});
+     const mats=[pages,cover,pages,pages,
+       new THREE.MeshStandardMaterial({map:spineTex(book),roughness:.55,metalness:.12}),cover];
+     const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.38),mats);
+     m.position.set(x+w/2,y,0);m.rotation.z=((book.id*29)%7-3)*.006;m.castShadow=true;m.receiveShadow=true;m.userData.book=book;m.userData.baseZ=0;g.add(m);bookMeshes.push(m);
+     book.mesh=m;book.home={x:x+w/2,y,z:0};x+=w+.045;bi++});
+   while(x<W/2-.4){const w=.16+((x*91+row*17)%10)/70,h=.6+((x*53)%10)/45;
+     const m=box(w,h,.34,fillerCols[Math.abs(Math.floor(x*10+row*3))%fillerCols.length],x+w/2,y-.42+h/2+.05,-.03,0,g);
+     x+=w+.03}
+ });
+ const dir=new THREE.Vector3(0,0,1).applyEuler(new THREE.Euler(0,ry,0));
+ colliders.push({x:cx,z:cz,r:2.2,box:{cx,cz,ry,hw:W/2+.35,hd:.75}});
+ return g}
+/* back wall: Sutta (47) in 3 units; left: Vinaya; right: Abhidhamma; extra decorative units */
+const sutta=books.filter(b=>b.sec==='সূত্রপিটক'),vin=books.filter(b=>b.sec==='বিনয়পিটক'),abh=books.filter(b=>b.sec==='অভিধর্মপিটক'),oth=books.filter(b=>b.sec==='অন্যান্য');
+shelfUnit(-6.2,-19.4,0,sutta.slice(0,16),'সূত্রপিটক');
+shelfUnit(0,-19.4,0,sutta.slice(16,32),'সূত্রপিটক');
+shelfUnit(6.2,-19.4,0,sutta.slice(32),'সূত্রপিটক');
+shelfUnit(-12.4,-19.4,0,[],'সূত্রপিটক');shelfUnit(12.4,-19.4,0,[],'সূত্রপিটক');
+shelfUnit(-22.4,-6,Math.PI/2,vin,'বিনয়পিটক');
+shelfUnit(-22.4,.2,Math.PI/2,[],'বিনয়পিটক');shelfUnit(-22.4,-12.2,Math.PI/2,[],'বিনয়পিটক');shelfUnit(-22.4,6.4,Math.PI/2,[],'বিনয়পিটক');
+shelfUnit(22.4,-6,-Math.PI/2,abh,'অভিধর্মপিটক');
+shelfUnit(22.4,.2,-Math.PI/2,[],'অভিধর্মপিটক');shelfUnit(22.4,-12.2,-Math.PI/2,[],'অভিধর্মপিটক');shelfUnit(22.4,6.4,-Math.PI/2,[],'অভিধর্মপিটক');
+/* free-standing double rows centre-left/right */
+shelfUnit(-9.5,-13,0,[],'সূত্রপিটক');shelfUnit(9.5,-13,0,[],'সূত্রপিটক');
+/* south wall: অন্যান্য বৌদ্ধ ধর্মগ্রন্থ hall (behind entrance) */
+shelfUnit(-9.3,19.4,Math.PI,oth,'অন্যান্য');
+shelfUnit(9.3,19.4,Math.PI,[],'অন্যান্য');
+shelfUnit(-15.5,19.4,Math.PI,[],'অন্যান্য');shelfUnit(15.5,19.4,Math.PI,[],'অন্যান্য');
+sign('সূত্রপিটক','৪৭টি গ্রন্থ',0,4.35,-19.85,0,7);
+sign('বিনয়পিটক','৬টি গ্রন্থ',-22.9,4.35,-6,Math.PI/2,6.4);
+sign('অভিধর্মপিটক','১৩টি গ্রন্থ',22.9,4.35,-6,-Math.PI/2,6.4);
+sign('অন্যান্য','অন্যান্য বৌদ্ধ ধর্মগ্রন্থ · ১২টি গ্রন্থ',0,4.6,19.9,Math.PI,7);
+sign('মূল কক্ষ','বামে বিনয় · সামনে সূত্র · ডানে অভিধর্ম · পেছনে অন্যান্য',0,4.9,14.5,0,9);
+sign('সূত্রপিটক কক্ষ','তাক ১–৩ · ৪৭টি গ্রন্থ',-9.5,4.1,-12.4,0,5.4);
+sign('বিনয়পিটক কক্ষ','৬টি গ্রন্থ',-17,4.1,-6,Math.PI/2,5);
+sign('অভিধর্মপিটক কক্ষ','১৩টি গ্রন্থ',17,4.1,-6,-Math.PI/2,5);
+sign('অন্যান্য কক্ষ','অন্যান্য বৌদ্ধ ধর্মগ্রন্থ · ১২টি গ্রন্থ',0,4.1,15.8,Math.PI,7);
+function endLabel(text,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.42),
+new THREE.MeshBasicMaterial({map:textTex(text,512,128,'#fffaf0','#6d1f1f','700 52px "Hind Siliguri"')}));
+m.position.set(x,y,z);m.rotation.y=ry;scene.add(m)}
+endLabel('সূত্রপিটক · ক–ত',-8.9,3.62,-19.05,0);endLabel('সূত্রপিটক · থ–প',-2.7,3.62,-19.05,0);
+endLabel('সূত্রপিটক · ফ–হ',3.5,3.62,-19.05,0);endLabel('বিনয়পিটক',-22.05,3.62,-3.2,Math.PI/2);
+endLabel('অভিধর্মপিটক',22.05,3.62,-3.2,-Math.PI/2);
+endLabel('অন্যান্য',-9.3,3.62,19.05,Math.PI);endLabel('অন্যান্য',9.3,3.62,19.05,Math.PI);
+
+
+/* ---- royal hall: carpet, chandeliers, candles, floating book ---- */
+scene.add(camera);
+/* plain elegant royal carpet: tonal lattice, layered borders, no religious motifs */
+function carpetTex(){const cv=document.createElement('canvas');cv.width=512;cv.height=1024;const g=cv.getContext('2d');
+/* deep burgundy field with soft tonal banding */
+g.fillStyle='#701623';g.fillRect(0,0,512,1024);
+for(let x=0;x<512;x+=64){g.fillStyle='rgba(255,214,170,.045)';g.fillRect(x,0,32,1024)}
+for(let i=0;i<9000;i++){g.fillStyle=`rgba(${150+Math.random()*70|0},38,48,${Math.random()*.14})`;g.fillRect(Math.random()*512,Math.random()*1024,2,2)}
+/* subtle geometric diamond lattice across the field */
+g.strokeStyle='rgba(226,192,130,.16)';g.lineWidth=2;
+for(let y=-64;y<1088;y+=64)for(let x=32;x<512;x+=64){
+ g.beginPath();g.moveTo(x,y-26);g.lineTo(x+26,y);g.lineTo(x,y+26);g.lineTo(x-26,y);g.closePath();g.stroke();
+ g.fillStyle='rgba(226,192,130,.28)';g.beginPath();g.arc(x,y,3,0,7);g.fill()}
+/* layered plain borders: cream band, gold pinstripes, square-dot trim */
+g.fillStyle='#e8d9b8';g.fillRect(0,0,512,26);g.fillRect(0,998,512,26);g.fillRect(0,0,26,1024);g.fillRect(486,0,26,1024);
+g.strokeStyle='#c9a45c';g.lineWidth=5;g.strokeRect(34,34,444,956);
+g.lineWidth=2;g.strokeRect(50,50,412,924);g.strokeRect(62,62,388,900);
+g.fillStyle='#c9a45c';
+for(let y=44;y<1024;y+=44){[13,499].forEach(x=>g.fillRect(x-5,y-5,10,10))}
+for(let x=44;x<512;x+=44){[13,1011].forEach(y=>g.fillRect(x-5,y-5,10,10))}
+/* plain corner squares */
+[[34,34],[444,34],[34,956],[444,956]].forEach(([x,y])=>{
+ g.strokeStyle='#e8d9b8';g.lineWidth=3;g.strokeRect(x,y,34,34);
+ g.fillStyle='#c9a45c';g.fillRect(x+12,y+12,10,10)});
+const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const carpet=new THREE.Mesh(new THREE.PlaneGeometry(6.4,38),
+new THREE.MeshStandardMaterial({map:carpetTex(),roughness:.96}));
+carpet.rotation.x=-Math.PI/2;carpet.position.set(0,.02,-1);carpet.receiveShadow=true;scene.add(carpet);
+/* gold fringe (ঝালর) at both carpet ends */
+const fringeM=new THREE.MeshStandardMaterial({color:0xd9b96a,roughness:.5,metalness:.45});
+[-20.15,18.15].forEach(z=>{for(let x=-3.05;x<=3.05;x+=.17){
+const f=new THREE.Mesh(new THREE.CylinderGeometry(.012,.006,.34,6),fringeM);
+f.rotation.x=Math.PI/2;f.position.set(x,.015,z+(z<0?-.17:.17));scene.add(f)}});
+/* royal wall trim: gold crown line + burgundy drape swags between windows */
+const goldTrim=new THREE.MeshStandardMaterial({color:0xc9a45c,roughness:.38,metalness:.5});
+[[0,6.35,-19.95,0],[0,6.35,19.95,0]].forEach(([x,y,z])=>{const t=new THREE.Mesh(new THREE.BoxGeometry(46,.16,.1),goldTrim);t.position.set(x,y,z);scene.add(t)});
+[-22.95,22.95].forEach(x=>{const t=new THREE.Mesh(new THREE.BoxGeometry(.1,.16,42),goldTrim);t.position.set(x,6.35,0);scene.add(t)});
+const drapeM=new THREE.MeshStandardMaterial({color:0x6d1f2a,roughness:.94,side:THREE.DoubleSide});
+function drape(x,z,ry){const g=new THREE.Group();
+const cloth=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.55,1.15,24,1,true,0,Math.PI),drapeM);
+cloth.rotation.z=Math.PI/2;cloth.rotation.y=Math.PI/2;cloth.scale.set(1,1,.55);g.add(cloth);
+[-1.55,1.55].forEach(dx=>{const tail=new THREE.Mesh(new THREE.CylinderGeometry(.30,.42,2.5,14),drapeM);
+tail.position.set(dx,-1.15,0);tail.scale.z=.55;g.add(tail);
+const tas=new THREE.Mesh(new THREE.ConeGeometry(.13,.42,12),fringeM);tas.position.set(dx,-2.6,0);tas.rotation.x=Math.PI;g.add(tas)});
+const rod=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,3.7,12),goldTrim);
+rod.rotation.z=Math.PI/2;rod.position.y=.55;g.add(rod);
+g.position.set(x,5.55,z);g.rotation.y=ry;scene.add(g)}
+[-12,-4,4,12].forEach(x=>drape(x,-19.8,0));
+[-6,6].forEach(z=>{drape(-22.8,z,Math.PI/2);drape(22.8,z,-Math.PI/2)});
+/* chandelier: gold rings, candle flames, crystal fringe (ঝালর) */
+const flames=[];const candleLights=[];
+const waxM=new THREE.MeshStandardMaterial({color:0xf6ead2,roughness:.55});
+const flameM=new THREE.MeshBasicMaterial({color:0xffc45e,transparent:true,opacity:.95});
+const flameCoreM=new THREE.MeshBasicMaterial({color:0xfff3c4,transparent:true,opacity:.98});
+function flame(x,y,z,s=1,parent=scene){
+const g=new THREE.Group();g.position.set(x,y,z);
+const outer=new THREE.Mesh(new THREE.SphereGeometry(.045*s,12,10),flameM);
+outer.scale.set(.72,1.9,.72);outer.position.y=.075*s;g.add(outer);
+const core=new THREE.Mesh(new THREE.SphereGeometry(.024*s,10,8),flameCoreM);
+core.scale.set(.7,1.8,.7);core.position.y=.055*s;g.add(core);
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffbe6e,transparent:true,opacity:.55,depthWrite:false}));
+halo.scale.set(.55*s,.55*s,1);halo.position.y=.07*s;g.add(halo);
+parent.add(g);flames.push({g,outer,core,halo,seed:Math.random()*20,s});return g}
+let _glowTex=null;
+function glowTex(){if(_glowTex)return _glowTex;const cv=document.createElement('canvas');cv.width=cv.height=128;
+const g=cv.getContext('2d');const gr=g.createRadialGradient(64,64,2,64,64,64);
+gr.addColorStop(0,'rgba(255,230,170,1)');gr.addColorStop(.35,'rgba(255,190,100,.55)');gr.addColorStop(1,'rgba(255,170,60,0)');
+g.fillStyle=gr;g.fillRect(0,0,128,128);_glowTex=new THREE.CanvasTexture(cv);return _glowTex}
+function candle(x,y,z,h=.34,s=1,parent=scene){
+const wax=new THREE.Mesh(new THREE.CylinderGeometry(.035*s,.042*s,h,14),waxM);
+wax.position.set(x,y+h/2,z);wax.castShadow=true;parent.add(wax);
+const drip=new THREE.Mesh(new THREE.SphereGeometry(.037*s,12,8),waxM);
+drip.scale.set(1,.45,1);drip.position.set(x,y+h,z);parent.add(drip);
+flame(x,y+h+.01,z,s,parent);return wax}
+function chandelier(x,z){
+const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+const chain=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.15,8),goldTrim);chain.position.y=6.45;g.add(chain);
+const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1.05,10),goldTrim);stem.position.y=5.45;g.add(stem);
+const orb=new THREE.Mesh(new THREE.SphereGeometry(.17,18,14),goldTrim);orb.position.y=4.98;g.add(orb);
+[[1.18,5.62,10],[.78,5.08,8]].forEach(([R,y,n])=>{
+const ring=new THREE.Mesh(new THREE.TorusGeometry(R,.045,12,48),goldTrim);
+ring.rotation.x=Math.PI/2;ring.position.y=y;g.add(ring);
+for(let i=0;i<n;i++){const a=i/n*Math.PI*2,cx=R*Math.cos(a),cz=R*Math.sin(a);
+const cup=new THREE.Mesh(new THREE.CylinderGeometry(.085,.045,.07,14),goldTrim);
+cup.position.set(cx,y+.03,cz);g.add(cup);
+candle(cx,y+.06,cz,.30,.9,g);
+const arm=new THREE.Mesh(new THREE.TorusGeometry(R*.55,.028,8,20,Math.PI*.55),goldTrim);
+arm.position.set(cx*.45,y-.28,cz*.45);arm.rotation.y=-a;arm.rotation.z=.5;g.add(arm)}
+/* crystal fringe hanging from ring */
+for(let i=0;i<n*3;i++){const a=i/(n*3)*Math.PI*2;
+const drop=new THREE.Mesh(new THREE.OctahedronGeometry(.045),
+new THREE.MeshPhysicalMaterial({color:0xfff2d8,roughness:.12,metalness:.1,transparent:true,opacity:.88}));
+drop.scale.y=1.9;drop.position.set(R*Math.cos(a),y-.20,R*Math.sin(a));g.add(drop);
+const bead=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),fringeM);
+bead.position.set(R*Math.cos(a),y-.08,R*Math.sin(a));g.add(bead)}});
+const fin=new THREE.Mesh(new THREE.OctahedronGeometry(.11),
+new THREE.MeshPhysicalMaterial({color:0xffe9bd,roughness:.15,transparent:true,opacity:.92}));
+fin.scale.y=2.1;fin.position.y=4.62;g.add(fin);
+const li=new THREE.PointLight(0xffc98a,14,17,1.8);li.position.set(x,5.35,z);scene.add(li);
+candleLights.push({li,base:14,seed:Math.random()*20});return g}
+chandelier(0,-11);chandelier(0,0);chandelier(0,11);
+/* candle stands lining the royal carpet + around lectern */
+function candleStand(x,z,tall=1.25){
+const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(.30,.38,.09,20),goldTrim);base.position.y=.045;g.add(base);
+const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,tall,12),goldTrim);pole.position.y=tall/2;pole.castShadow=true;g.add(pole);
+const tray=new THREE.Mesh(new THREE.CylinderGeometry(.34,.20,.07,20),goldTrim);tray.position.y=tall;g.add(tray);
+candle(0,tall+.03,0,.40,1.15,g);
+[-.19,.19].forEach(dx=>candle(dx,tall+.03,.10,.27,.95,g));
+colliders.push({x,z,r:.48});return g}
+[-4.6,4.6].forEach(x=>[-15,-8,-1,6,13].forEach(z=>candleStand(x,z)));
+[-2.2,2.2].forEach(x=>candleStand(x,14.6,1.45));
+/* wall candle sconces */
+function sconce(x,z,ry){const g=new THREE.Group();g.position.set(x,3.1,z);g.rotation.y=ry;scene.add(g);
+const plate=new THREE.Mesh(new THREE.BoxGeometry(.22,.62,.07),goldTrim);g.add(plate);
+[-.16,0,.16].forEach((dx,i)=>{const arm=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.34,8),goldTrim);
+arm.rotation.x=Math.PI/2.4;arm.position.set(dx,-.05,.16);g.add(arm);
+candle(dx,.02+(i===1?.09:0),.30,.30,.95,g)})}
+[-16,-8,0,8,16].forEach(x=>sconce(x,-19.9,0));
+[-12,0,12].forEach(z=>{sconce(-22.9,z,Math.PI/2);sconce(22.9,z,-Math.PI/2)});
+function updateCandles(time){
+for(const f of flames){const n=Math.sin(time*11+f.seed)*.5+Math.sin(time*23+f.seed*2.7)*.3+Math.sin(time*5.3+f.seed)*.2;
+f.outer.scale.set(.72+n*.07,1.9+n*.28,.72+n*.07);
+f.outer.position.x=Math.sin(time*7+f.seed)*.006;
+f.core.scale.set(.7+n*.05,1.8+n*.22,.7+n*.05);
+f.halo.material.opacity=.48+n*.13;const hs=.55*f.s*(1+n*.10);f.halo.scale.set(hs,hs,1)}
+for(const c of candleLights)c.li.intensity=c.base*(1+Math.sin(time*9+c.seed)*.06+Math.sin(time*17+c.seed*3)*.04)}
+/* ---- book-taking: slide out, tilt, rise floating, face viewer, cover opens ---- */
+let bookAnim=null,camPush=0;
+const easeIO=t=>t<.5?16*t*t*t*t*t:1-Math.pow(-2*t+2,5)/2; /* easeInOutQuint */
+const smoother=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(t*6-15)+10)};
+const easeOutBack=t=>{const c=1.35;return 1+ (c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const phase=(t,a,b)=>smoother((t-a)/(b-a));
+const bookGlow=new THREE.PointLight(0xffd98a,0,7,1.6);scene.add(bookGlow);
+function takeBook(book){
+ if(bookAnim)return;
+ const mesh=book.mesh;if(!mesh){openCat(book);return}
+ const parent=mesh.parent;
+ const local={p:mesh.position.clone(),r:mesh.rotation.clone(),s:mesh.scale.clone()};
+ scene.attach(mesh); /* keep world transform, now free to float */
+ const fromP=mesh.position.clone(),fromQ=mesh.quaternion.clone(),fromS=mesh.scale.clone();
+ /* shelf outward direction = book local +z (spine side) in world space */
+ const outDir=new THREE.Vector3(0,0,1).applyQuaternion(fromQ);outDir.y=0;outDir.normalize();
+ const slideP=fromP.clone().addScaledVector(outDir,.92);slideP.y+=.10;
+ /* target: in front of camera, front cover (+x face) turned to viewer */
+ const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+ const toP=camera.position.clone().addScaledVector(fwd,1.62);toP.y-=.04;
+ const toQ=camera.quaternion.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-.06,-Math.PI/2,.03)));
+ const tiltQ=fromQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.16,.38,-.14)));
+ /* arc control point: high, sweeping curve from shelf to viewer */
+ const arcP=slideP.clone().lerp(toP,.45);arcP.y=Math.max(slideP.y,toP.y)+.62;
+ /* gold dust: part spirals round book, part trails along the flight path */
+ const N=170,pGeo=new THREE.BufferGeometry(),pPos=new Float32Array(N*3),pSeed=[];
+ for(let i=0;i<N;i++){pSeed.push(Math.random()*Math.PI*2,Math.random(),.5+Math.random(),Math.random());
+   pPos.set([fromP.x,fromP.y,fromP.z],i*3)}
+ pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+ const dust=new THREE.Points(pGeo,new THREE.PointsMaterial({map:glowTex(),color:0xffd98a,size:.05,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+ scene.add(dust);
+ /* soft light trail: fading ribbon of past positions */
+ const TN=42,tGeo=new THREE.BufferGeometry(),tPos=new Float32Array(TN*3);
+ for(let i=0;i<TN;i++)tPos.set([fromP.x,fromP.y,fromP.z],i*3);
+ tGeo.setAttribute('position',new THREE.BufferAttribute(tPos,3));
+ const trail=new THREE.Points(tGeo,new THREE.PointsMaterial({map:glowTex(),color:0xffc46b,size:.34,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+ scene.add(trail);
+ const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffcf7a,transparent:true,opacity:0,depthWrite:false}));
+ halo.position.copy(fromP);scene.add(halo);
+ mesh.traverse(o=>{if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];
+   const cloned=mats.map(m=>{const c=m.clone();
+     if('emissive' in c){c.emissive=new THREE.Color(0xffb84d);c.emissiveIntensity=0}return c});
+   o.material=Array.isArray(o.material)?cloned:cloned[0]}});
+ /* opening front cover: hinged flap on the spine edge of the +x cover face,
+    parchment first page revealed underneath */
+ const gp=mesh.geometry.parameters,W=gp.width,H=gp.height,D=gp.depth;
+ const inner=new THREE.Mesh(new THREE.PlaneGeometry(D-.015,H-.015),
+   new THREE.MeshStandardMaterial({map:PAGE_EDGE,color:0xf7ead0,roughness:.95,side:THREE.DoubleSide}));
+ inner.rotation.y=Math.PI/2;inner.position.x=W/2+.002;mesh.add(inner);
+ const hinge=new THREE.Group();hinge.position.set(W/2+.004,0,D/2);mesh.add(hinge);
+ const flapMats=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+ const flap=new THREE.Mesh(new THREE.BoxGeometry(.012,H,D),
+   [flapMats[1],flapMats[1],flapMats[1],flapMats[1],flapMats[4],flapMats[1]]);
+ flap.position.z=-D/2;flap.castShadow=true;hinge.add(flap);
+ bookAnim={t:0,dur:3.1,book,mesh,parent,local,fromP,fromQ,fromS,slideP,arcP,toP,toQ,tiltQ,
+   dust,pSeed,trail,trailHist:[],halo,hinge,inner,opened:false};
+}
+/* position along the whole journey at progress t (for trail/dust lag) */
+function bookPathAt(a,t,out){
+ const slide=phase(t,0,.30),fly=phase(t,.30,.86);
+ if(fly<=0){out.copy(a.fromP).lerp(a.slideP,slide);out.y+=Math.sin(slide*Math.PI)*.05}
+ else{const u=fly,v=1-u;
+   out.set(0,0,0).addScaledVector(a.slideP,v*v).addScaledVector(a.arcP,2*v*u).addScaledVector(a.toP,u*u)}
+ return out}
+function updateBookFloat(dt,time){
+ if(!bookAnim){bookGlow.intensity=0;camPush+=(0-camPush)*(1-Math.exp(-dt*4));return}
+ bookAnim.t+=dt;let t=Math.min(bookAnim.t/bookAnim.dur,1);if(bookAnim.freeze)t=Math.min(t,bookAnim.freeze);
+ const a=bookAnim,mesh=a.mesh;
+ /* phases: slide out 0-.30 · rise & arc .30-.86 · hover, cover opens .80-1 */
+ const slide=phase(t,0,.30),fly=phase(t,.30,.86),settle=phase(t,.86,1);
+ const pos=bookPathAt(a,t,new THREE.Vector3());
+ pos.y+=Math.sin(time*2.1)*.028*fly+Math.sin(settle*Math.PI)*.045; /* gentle float bob */
+ /* tiny anticipation dip before leaving the shelf */
+ if(t<.07)pos.y-=Math.sin(t/.07*Math.PI)*.018;
+ mesh.position.copy(pos);
+ /* rotation: tilt as it slides out, then turn cover to viewer with a flourish */
+ const q=a.fromQ.clone().slerp(a.tiltQ,slide);
+ const flourish=new THREE.Quaternion().setFromEuler(new THREE.Euler(
+   Math.sin(fly*Math.PI)*.22,Math.sin(fly*Math.PI)*.55,Math.sin(fly*Math.PI)*-.10));
+ q.slerp(a.toQ,fly).multiply(flourish);
+ mesh.quaternion.copy(q);
+ const sc=1+fly*.95+(easeOutBack(settle)-settle)*.05; /* soft settle overshoot */
+ mesh.scale.copy(a.fromS).multiplyScalar(sc);
+ /* cover opens slightly at the end, pages fanning a touch */
+ const open=phase(t,.80,1);
+ a.hinge.rotation.y=-open*.62;
+ a.inner.rotation.y=Math.PI/2-open*.10;
+ const glow=Math.sin(Math.min(t*1.12,1)*Math.PI*.5);
+ mesh.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if('emissiveIntensity' in m)m.emissiveIntensity=glow*.20})});
+ bookGlow.position.copy(pos);bookGlow.intensity=glow*10;
+ a.halo.position.copy(pos);const hs=1.0+fly*1.7+Math.sin(time*3)*.12;
+ a.halo.scale.set(hs,hs,1);a.halo.material.opacity=glow*.42;
+ /* cinematic camera: subtle push-in + slight zoom while book flies */
+ camPush=Math.sin(Math.min(t*1.05,1)*Math.PI)*.30;
+ /* gold dust: spiral round the book + sparkles lagging along its path */
+ const attr=a.dust.geometry.attributes.position,tmp=new THREE.Vector3();
+ for(let i=0;i<a.pSeed.length;i+=4){const ang=a.pSeed[i]+time*1.7,frac=(a.pSeed[i+1]+time*.13*a.pSeed[i+2])%1;
+   if(a.pSeed[i+3]<.45){ /* trail sparkle: where the book was a moment ago */
+     bookPathAt(a,Math.max(0,t-.04-frac*.22),tmp);
+     attr.setXYZ(i/4,tmp.x+Math.cos(ang)*.14,tmp.y+Math.sin(ang*1.3)*.16,tmp.z+Math.sin(ang)*.14)}
+   else{const rad=.15+frac*.44;
+     attr.setXYZ(i/4,pos.x+Math.cos(ang)*rad,pos.y-.44+frac*1.02,pos.z+Math.sin(ang)*rad)}}
+ attr.needsUpdate=true;a.dust.material.opacity=glow*.95;
+ /* light trail ribbon from position history */
+ a.trailHist.unshift(pos.clone());if(a.trailHist.length>90)a.trailHist.pop();
+ const tAttr=a.trail.geometry.attributes.position;
+ for(let i=0;i<42;i++){const h=a.trailHist[Math.min(a.trailHist.length-1,i*2)]||pos;
+   tAttr.setXYZ(i,h.x,h.y,h.z)}
+ tAttr.needsUpdate=true;
+ a.trail.material.opacity=glow*.30*(fly>0&&fly<1?1:.45);
+ window.__bookState={t,px:pos.x,py:pos.y,pz:pos.z,cx:camera.position.x,cz:camera.position.z};
+ if(t>=1&&!a.opened){a.opened=true;const b=a.book;
+   setTimeout(()=>{if(bookAnim&&bookAnim.book===b){
+     mesh.remove(a.hinge);mesh.remove(a.inner);
+     a.parent.add(mesh);mesh.position.copy(a.local.p);mesh.rotation.copy(a.local.r);mesh.scale.copy(a.local.s);
+     mesh.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if('emissiveIntensity' in m)m.emissiveIntensity=0})});
+     scene.remove(a.dust);scene.remove(a.trail);scene.remove(a.halo);bookGlow.intensity=0;camPush=0;
+     bookAnim=null;openCat(b)}},420)}
+}
+/* movement */
+const keys={};let entered=false,locked=false;
+let walkSpeed=3.6;
+addEventListener('keydown',e=>{keys[e.code]=true;
+ if(e.code==='Escape'&&entered){const open=document.querySelector('.overlay.on');closeAll();if(!open)$('pauseOv').classList.add('on')}
+ if(e.code==='KeyL'&&entered)openCatalogue();if(e.code==='KeyT'&&entered)openAtlas()});
+addEventListener('keyup',e=>keys[e.code]=false);
+const joyVec={x:0,y:0};
+const joy=document.getElementById('joy'),knob=document.getElementById('joyKnob');let joyId=null;
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
+const joyEnd=()=>{joyId=null;joyVec.x=joyVec.y=0;knob.style.transform=''};
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+function joyMove(e){const r=joy.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);
+let l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;l=1}const dz=.12,mag=l<dz?0:Math.pow((l-dz)/(1-dz),1.35);const sc=l?mag/l:0;joyVec.x=dx*sc;joyVec.y=dy*sc;knob.style.transform=`translate(${dx*34}px,${dy*34}px)`}
+/* look: pointer lock desktop, drag otherwise */
+let drag=null,moved=0;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId};moved=0});
+canvas.addEventListener('pointermove',e=>{
+ if(locked){yawT-=e.movementX*.0021;pitchT=Math.max(-1.1,Math.min(1.1,pitchT-e.movementY*.0021));return}
+ if(drag&&e.pointerId===drag.id){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);
+  if(moved>6){yawT-=dx*.0042;pitchT=Math.max(-1.1,Math.min(1.1,pitchT-dy*.0042));drag={x:e.clientX,y:e.clientY,id:e.pointerId}}}});
+canvas.addEventListener('pointerup',e=>{
+ if(!entered)return;
+ if(locked){pick(innerWidth/2,innerHeight/2);return}
+ if(moved<=6){const hit=pick(e.clientX,e.clientY,true);
+   if(!hit&&matchMedia('(pointer:fine)').matches)canvas.requestPointerLock()}
+ drag=null});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;
+ document.getElementById('cross').style.display=locked?'block':'none'});
+const ray=new THREE.Raycaster();const hoverEl=document.getElementById('hoverName');let hovered=null;
+function castAt(px,py){ray.setFromCamera(new THREE.Vector2(px/innerWidth*2-1,-(py/innerHeight)*2+1),camera);
+ const hits=ray.intersectObjects(bookMeshes,false);return hits.length&&hits[0].distance<9?hits[0].object:null}
+function pick(px,py,ret){const m=castAt(px,py);if(m){takeBook(m.userData.book);return true}return false}
+function collide(p){p.x=Math.max(-21.6,Math.min(21.6,p.x));p.z=Math.max(-18.4,Math.min(19,p.z));
+ for(const c of colliders){
+  if(c.box){const dx=p.x-c.box.cx,dz=p.z-c.box.cz,cos=Math.cos(-c.box.ry),sin=Math.sin(-c.box.ry);
+   let lx=dx*cos-dz*sin,lz=dx*sin+dz*cos;
+   if(Math.abs(lx)<c.box.hw&&Math.abs(lz)<c.box.hd){
+     if(c.box.hw-Math.abs(lx)<c.box.hd-Math.abs(lz))lx=Math.sign(lx||1)*c.box.hw;else lz=Math.sign(lz||1)*c.box.hd;
+     const c2=Math.cos(c.box.ry),s2=Math.sin(c.box.ry);p.x=c.box.cx+lx*c2-lz*s2;p.z=c.box.cz+lx*s2+lz*c2}}
+  else{const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz);if(d<c.r&&d>0){p.x=c.x+dx/d*c.r;p.z=c.z+dz/d*c.r}}}}
+const locEl=document.getElementById('loc');let bobT=0,highlight=null;
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
+ if(entered&&!document.querySelector('.overlay.on')){
+  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyVec.y;
+  let s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x;
+  const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
+  const maxSp=keys.ShiftLeft?walkSpeed*1.75:walkSpeed,sin=Math.sin(yaw),cos=Math.cos(yaw);
+  const tx=(-sin*f+cos*s)*maxSp,tz=(-cos*f-sin*s)*maxSp;
+  const accel=1-Math.exp(-dt*7.5); /* inertia: smooth start/stop */
+  vel.x+=(tx-vel.x)*accel;vel.z+=(tz-vel.z)*accel;
+  if(Math.abs(vel.x)<.002)vel.x=0;if(Math.abs(vel.z)<.002)vel.z=0;
+  const px0=pos.x,pz0=pos.z;pos.x+=vel.x*dt;pos.z+=vel.z*dt;collide(pos);
+  /* smooth collision: kill velocity into wall, keep sliding along it */
+  if(Math.abs(pos.x-px0)<Math.abs(vel.x*dt)*.35)vel.x*=.25;
+  if(Math.abs(pos.z-pz0)<Math.abs(vel.z*dt)*.35)vel.z*=.25;
+  const speed=Math.hypot(vel.x,vel.z);
+  bobAmp+=(Math.min(speed/maxSp,1)-bobAmp)*(1-Math.exp(-dt*6));
+  if(speed>.15)bobT+=dt*(5.2+speed*1.15);
+  roll+=((-s*.014)-roll)*(1-Math.exp(-dt*5));
+  camera.fov+=((68+Math.min(speed/maxSp,1)*3.5)-camera.fov)*(1-Math.exp(-dt*4));camera.updateProjectionMatrix();
+  const m=locked?castAt(innerWidth/2,innerHeight/2):null;
+  if(m!==hovered){hovered=m;hoverEl.style.display=m?'block':'none';
+    if(m)hoverEl.textContent=m.userData.book.title+' · '+m.userData.book.sec}
+ }
+ const lookK=1-Math.exp(-dt*16);yaw+=(yawT-yaw)*lookK;pitch+=(pitchT-pitch)*lookK;
+ camera.position.set(pos.x,1.7+Math.sin(bobT)*.032*bobAmp,pos.z);
+ camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch+Math.sin(bobT*2)*.0035*bobAmp;camera.rotation.z=roll+Math.sin(bobT)*.004*bobAmp;
+ if(camPush>.001){const cf=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+  camera.position.addScaledVector(cf,camPush);camera.position.y+=camPush*.10;
+  camera.fov-=camPush*9;camera.updateProjectionMatrix()}
+ updateBookFloat(dt,performance.now()*.001);updateCandles(performance.now()*.001);
+ bookMeshes.forEach(m=>{if(bookAnim&&m===bookAnim.mesh)return;const target=(m===hovered||m===highlight)?.16:0;m.position.z+=(target-m.position.z)*(1-Math.exp(-dt*10))});
+ if(highlight){const t=1+Math.sin(performance.now()*.006)*.07;highlight.scale.set(t,t,1.25)}
+ const zone=pos.x<-16?'বিনয়পিটক কক্ষ':pos.x>16?'অভিধর্মপিটক কক্ষ':pos.z<-13?'সূত্রপিটক কক্ষ':pos.z>13.5?'অন্যান্য কক্ষ':pos.z>10?'প্রবেশদ্বার':'মূল কক্ষ';
+ locEl.textContent=zone+(DATA[zone.replace(' কক্ষ','')]?' · '+bn(DATA[zone.replace(' কক্ষ','')].length)+'টি গ্রন্থ':'');
+ if(entered&&!visited.has(zone)){visited.add(zone);saveProg()}
+ renderer.render(scene,camera)}
+animate();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>texRedraws.forEach(f=>f()));
+/* finish loading only when fonts, textures, shaders and first frames are ready */
+(async()=>{
+ try{
+  window.__loadProgress(90,'গ্রন্থের নামগুলো সাজানো হচ্ছে…');
+  if(document.fonts&&document.fonts.ready)
+    await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3500))]);
+  texRedraws.forEach(f=>f());
+  window.__loadProgress(95,'আলো ও ছায়া প্রস্তুত হচ্ছে…');
+  renderer.compile(scene,camera);
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  window.__loadProgress(100,'গ্রন্থাগার প্রস্তুত');
+ }catch(e){window.__loadProgress(100,'গ্রন্থাগার প্রস্তুত')}
+})();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+
+/* demo deep-link: ?demo=book floats a book to viewer (for preview/screenshot) */
+const _demo=new URLSearchParams(location.search).get('demo');
+if(_demo==='admin'||_demo==='reader'){window.__libReady.then(()=>setTimeout(()=>{document.getElementById('enter').click();const b=books.find(x=>x.title==='ধর্মপদ');if(_demo==='admin')openAdmin();else openReader(b,2)},600))}
+if(_demo==='book'||_demo==='room'){
+ window.__libReady.then(()=>setTimeout(()=>{document.getElementById('enter').click();
+  if(_demo==='room'){pos.set(0,1.7,16.5);yaw=yawT=0;pitch=pitchT=.10}
+  else{pos.set(0,1.7,-14.5);yaw=yawT=0;pitch=pitchT=-.04;
+   setTimeout(()=>{const b=books.find(b=>b.title==='ধর্মপদ')||books[29];takeBook(b);
+     if(bookAnim)bookAnim.freeze=.93},700)}},600))}
+
+/* UI */
+const $=id=>document.getElementById(id);
+let pins=[];try{pins=JSON.parse(localStorage.getItem('tripitaka-pins')||'[]')}catch(e){}
+let cur=null,page=0,fs=18;
+function closeAll(){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('on'));
+ if(document.pointerLockElement)document.exitPointerLock()}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
+$('enter').onclick=()=>{if($('enter').disabled)return;entered=true;$('splash').classList.remove('on');
+ if(matchMedia('(pointer:fine)').matches)canvas.requestPointerLock()};
+function resultBtn(b){const btn=document.createElement('button');btn.className='result';
+ btn.innerHTML=`<span>${b.title}</span><small>${b.sec} · ${bn(b.pages)} পাতা</small>`;
+ btn.onclick=()=>{closeAll();jumpTo(b);setTimeout(()=>takeBook(b),420)};return btn}
+let catSel=0,catList=[];
+function openCatalogue(){closeAll();$('searchOv').classList.add('on');$('q').value='';renderResults('');setTimeout(()=>$('q').focus(),60)}
+$('bSearch').onclick=openCatalogue;
+$('q').addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();
+  catSel=Math.max(0,Math.min(catList.length-1,catSel+(e.key==='ArrowDown'?1:-1)));paintCatSel()}
+ if(e.key==='Enter'&&catList[catSel]){const b=catList[catSel];closeAll();jumpTo(b);setTimeout(()=>takeBook(b),420)}});
+function paintCatSel(){[...$('results').querySelectorAll('.result')].forEach((el,i)=>el.classList.toggle('sel',i===catSel))}
+function renderResults(q){const r=$('results');r.innerHTML='';catSel=0;
+ catList=books.filter(b=>!q||b.title.includes(q)||b.sec.includes(q)||tocOf(b).some(e=>e.t.includes(q)));r.innerHTML=`<p style="color:#6b4a22;font-weight:600">${bn(catList.length)}টি গ্রন্থ পাওয়া গেছে · মোট ${bn(books.length)}টি গ্রন্থ · ${bn(totalPages())} পাতা</p>`;
+ catList.forEach(b=>r.appendChild(resultBtn(b)));paintCatSel();
+ if(!r.children.length)r.innerHTML='<p>কোনো গ্রন্থ পাওয়া যায়নি।</p>'}
+$('q').oninput=e=>renderResults(e.target.value.trim());
+$('bList').onclick=()=>{closeAll();const lb=$('listBody');lb.innerHTML='';
+ Object.keys(DATA).forEach(sec=>{const h=document.createElement('div');h.className='secT';
+  h.textContent=`${sec} — ${bn(DATA[sec].length)}টি গ্রন্থ`;lb.appendChild(h);
+  books.filter(b=>b.sec===sec).forEach(b=>lb.appendChild(resultBtn(b)))});
+ $('listOv').classList.add('on')};
+$('bShelf').onclick=()=>{closeAll();const lb=$('listBody');lb.innerHTML='';
+ const h=document.createElement('div');h.className='secT';h.textContent='আমার তাক';lb.appendChild(h);
+ const mine=books.filter(b=>pins.includes(b.id));
+ if(!mine.length)lb.innerHTML+='<p>তাক খালি। বই খুলে “আমার তাকে রাখুন” চাপুন।</p>';
+ mine.forEach(b=>lb.appendChild(resultBtn(b)));$('listOv').classList.add('on')};
+function jumpTo(b){if(!b.mesh)return;const wp=new THREE.Vector3();b.mesh.getWorldPosition(wp);
+ const n=new THREE.Vector3(0,0,1).applyQuaternion(b.mesh.getWorldQuaternion(new THREE.Quaternion()));
+ pos.set(wp.x+n.x*2.6,1.7,wp.z+n.z*2.6);collide(pos);
+ yaw=yawT=Math.atan2(-(wp.x-pos.x),-(wp.z-pos.z));pitch=pitchT=-.05;vel.set(0,0,0);
+ if(highlight)highlight.scale.set(1,1,1);highlight=b.mesh;
+ setTimeout(()=>{if(highlight===b.mesh){b.mesh.scale.set(1,1,1);highlight=null}},4200)}
+const DESC={"বিনয়পিটক":"ভিক্ষু ও ভিক্ষুণীদের শীল, নিয়ম ও সংঘের আচার-বিধি নিয়ে এই গ্রন্থ।",
+"সূত্রপিটক":"বুদ্ধের দেশনা, উপদেশ ও ধর্মকথা নিয়ে এই গ্রন্থ।",
+"অভিধর্মপিটক":"ধর্মের গভীর বিশ্লেষণ — চিত্ত, চৈতসিক ও রূপের সূক্ষ্ম আলোচনা নিয়ে এই গ্রন্থ।",
+"অন্যান্য":"ত্রিপিটকের পাশাপাশি অন্যান্য বৌদ্ধ ধর্মগ্রন্থ। এই সেকশনের গ্রন্থ ও পাতার সংখ্যা অ্যাডমিন প্যানেল থেকে যোগ/সম্পাদনা করা যাবে।"};
+function openCat(b){cur=b;closeAll();$('catSec').textContent=b.sec;$('catTitle').textContent=b.title;
+ const last=lastPageOf(b);
+ $('catMeta').textContent=`${b.sec} · ${bn(b.pages)} পাতা · ${bn(tocOf(b).length)}টি অধ্যায়`;
+ $('catDesc').textContent=b.desc||DESC[b.sec];
+ $('catStats').innerHTML=`<span>সেকশন: ${b.sec}</span><span>পাতা: ${bn(b.pages)}</span><span>অধ্যায়: ${bn(tocOf(b).length)}</span>`+(last?`<span>শেষ পড়া: পাতা ${bn(last+1)}</span>`:'')+(marks[b.id]!=null?`<span>বুকমার্ক: পাতা ${bn(marks[b.id]+1)}</span>`:'');
+ $('catRead').textContent=last?`পাতা ${bn(last+1)} থেকে পড়া চালিয়ে যান`:'পড়া শুরু করুন';
+ const tc=$('catToc');tc.innerHTML='';
+ tocOf(b).forEach(e=>{const btn=document.createElement('button');
+  btn.innerHTML=`<span>${e.t}</span><small>পাতা ${bn(e.p)}</small>`;
+  btn.onclick=()=>openReader(b,e.p-1);tc.appendChild(btn)});
+ $('catPin').textContent=pins.includes(b.id)?'আমার তাক থেকে সরান':'আমার তাকে রাখুন';
+ $('catOv').classList.add('on')}
+$('catGo').onclick=()=>{closeAll();jumpTo(cur)};
+function togglePin(){if(!cur)return;const i=pins.indexOf(cur.id);
+ if(i>=0)pins.splice(i,1);else pins.push(cur.id);
+ try{localStorage.setItem('tripitaka-pins',JSON.stringify(pins))}catch(e){}
+ $('catPin').textContent=pins.includes(cur.id)?'আমার তাক থেকে সরান':'আমার তাকে রাখুন'}
+$('catPin').onclick=togglePin;$('rPin').onclick=togglePin;
+let marks={},lastPages={};
+try{marks=JSON.parse(localStorage.getItem('tripitaka-marks')||'{}');
+lastPages=JSON.parse(localStorage.getItem('tripitaka-lastpage')||'{}')}catch(e){}
+function lastPageOf(b){return lastPages[b.id]||0}
+function saveReaderState(){try{localStorage.setItem('tripitaka-marks',JSON.stringify(marks));
+ localStorage.setItem('tripitaka-lastpage',JSON.stringify(lastPages))}catch(e){}}
+function pageText(b,p){if(b.pageTexts&&b.pageTexts[p])return b.pageTexts[p];
+ const ch=chapterAt(b,p);
+ if(p===0)return `“${b.title}”\n\n${b.desc||DESC[b.sec]}\n\nসেকশন: ${b.sec} · মোট ${bn(b.pages)} পাতা · ${bn(tocOf(b).length)}টি অধ্যায়।\n\nসূচিপত্র থেকে অধ্যায় বেছে সরাসরি সেই পাতায় যাওয়া যাবে। পড়া থামালে শেষ পাতা মনে থাকবে।`;
+ if(p===1)return 'সূচিপত্র\n\n'+tocOf(b).map(e=>`${e.t} — পাতা ${bn(e.p)}`).join('\n');
+ return `${ch.t}\n\n${b.title} · ${b.sec}\n\nএই পাতাটি গ্রন্থের ${bn(p+1)} নম্বর পাতা। অধ্যায়: ${ch.t}।\n\nপূর্ণ পাঠ্য বসলে এই পাতায় মূল লেখা আসবে। এখন পাতা উল্টানো, পাতা নম্বর দিয়ে যাওয়া, বুকমার্ক আর অগ্রগতি — সবই পরীক্ষা করা যাবে।`}
+function openReader(b,p){cur=b;closeAll();page=Math.max(0,Math.min(p||0,b.pages-1));
+ renderReader();$('reader').classList.add('on');readSet.add(b.id);saveProg()}
+function renderReader(){page=Math.max(0,Math.min(page,cur.pages-1));
+ const two=innerWidth>700;
+ $('rTitle1').textContent=cur.title;$('rBody1').textContent=pageText(cur,page);
+ $('rBody1').style.whiteSpace='pre-line';
+ $('rNo1').textContent=`পাতা ${bn(page+1)} / ${bn(cur.pages)}`;
+ const p2=page+1;
+ $('rTitle2').textContent=cur.title;
+ $('rBody2').textContent=p2<cur.pages?pageText(cur,p2):'— গ্রন্থ সমাপ্ত —';
+ $('rBody2').style.whiteSpace='pre-line';
+ $('rNo2').textContent=p2<cur.pages?`পাতা ${bn(p2+1)} / ${bn(cur.pages)}`:'';
+ $('rProgFill').style.width=Math.round((page+1)/cur.pages*100)+'%';
+ $('rMark').textContent=marks[cur.id]===page?'বুকমার্ক আছে ✓':'পাতা বুকমার্ক';
+ const step=innerWidth>700?2:1;
+ $('rSidePrev').disabled=page<=0;$('rPrev').disabled=page<=0;
+ $('rSideNext').disabled=page+step>=cur.pages;$('rNext').disabled=page+step>=cur.pages;
+ lastPages[cur.id]=page;saveReaderState();
+ document.documentElement.style.setProperty('--fs',fs+'px')}
+$('catRead').onclick=()=>openReader(cur,lastPageOf(cur));
+$('rToc').onclick=()=>openCat(cur);
+$('rGo').onclick=()=>{const v=parseInt(($('rGoto').value||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)));if(v>=1){page=v-1;renderReader()}};
+$('rMark').onclick=()=>{marks[cur.id]=page;saveReaderState();renderReader()};
+let flipping=false;
+function flip(dir){if(flipping)return;const step=innerWidth>700?2:1;
+ const np=page+dir*step;if(np<0||np>=cur.pages){const sp=$('spread');sp.animate([{transform:'translateX(0)'},{transform:`translateX(${dir*-7}px)`},{transform:'translateX(0)'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});return}
+ flipping=true;const leaf=$('leaf'),two=innerWidth>700;
+ const curTxt=pageText(cur,dir>0&&two?page+1:page);
+ const newTxt=np<cur.pages?pageText(cur,dir>0?np:(two?np+1:np)):'';
+ $('leafT1').textContent=cur.title;$('leafB1').textContent=curTxt||'';
+ $('leafT2').textContent=cur.title;$('leafB2').textContent=newTxt||'';
+ leaf.style.display='block';
+ leaf.style.left=dir>0?(two?'50%':'0'):'0';
+ leaf.style.transformOrigin=dir>0?'left center':'right center';
+ const from=dir>0?0:-180,to=dir>0?-180:0;
+ const anim=leaf.animate([
+  {transform:`rotateY(${from}deg)`,filter:'brightness(1)'},
+  {transform:`rotateY(${(from+to)/2}deg) scale(1.015)`,filter:'brightness(.82)',offset:.5},
+  {transform:`rotateY(${to}deg)`,filter:'brightness(1)'}],
+  {duration:720,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'});
+ leaf.querySelectorAll('.shade').forEach(sh=>sh.animate([{opacity:0},{opacity:.85,offset:.5},{opacity:0}],{duration:720,easing:'ease-in-out'}));
+ setTimeout(()=>{page=np;renderReader()},dir>0?330:390);
+ anim.onfinish=()=>{leaf.style.display='none';flipping=false}}
+$('rNext').onclick=()=>flip(1);
+$('rPrev').onclick=()=>flip(-1);
+$('rSideNext').onclick=()=>flip(1);
+$('rSidePrev').onclick=()=>flip(-1);
+/* swipe to turn */
+let swipeX=null;const spreadEl=$('spread');
+spreadEl.addEventListener('pointerdown',e=>swipeX=e.clientX);
+spreadEl.addEventListener('pointerup',e=>{if(swipeX===null)return;const dx=e.clientX-swipeX;swipeX=null;
+ if(dx<-45)flip(1);else if(dx>45)flip(-1)});
+$('rFontP').onclick=()=>{fs=Math.min(26,fs+2);renderReader()};
+$('rFontM').onclick=()=>{fs=Math.max(14,fs-2);renderReader()};
+
+
+/* admin: add/edit books & pages (prototype local save) */
+function persistAdmin(){try{localStorage.setItem('tripitaka-admin',JSON.stringify(adminData))}catch(e){}}
+function fillAdmin(selId){const sel=$('aBook');sel.innerHTML='';
+ books.forEach(b=>{const o=document.createElement('option');o.value=b.id;
+  o.textContent=`${b.sec} — ${b.title} (${bn(b.pages)} পাতা)`;sel.appendChild(o)});
+ sel.value=selId!=null?selId:(cur?cur.id:0);loadAdminBook();
+ $('adminStats').innerHTML=`<span>মোট গ্রন্থ: ${bn(books.length)}</span><span>মোট পাতা: ${bn(totalPages())}</span><span>সেকশন: ৪টি</span>`}
+function loadAdminBook(){const b=books[+$('aBook').value];if(!b)return;
+ $('aTitle').value=b.title;$('aSec').value=b.sec;$('aPages').value=b.pages;
+ $('aDesc').value=b.desc||DESC[b.sec];
+ $('aToc').value=tocOf(b).map(e=>`${e.t} | ${e.p}`).join('\n');
+ $('aPageNo').value=1;$('aPageText').value=(b.pageTexts&&b.pageTexts[0])||''}
+function openAdmin(){closeAll();fillAdmin();$('adminOv').classList.add('on')}
+$('bAdmin').onclick=openAdmin;$('pAdmin').onclick=openAdmin;
+$('aBook').onchange=loadAdminBook;
+$('aPageNo').onchange=()=>{const b=books[+$('aBook').value];
+ $('aPageText').value=(b.pageTexts&&b.pageTexts[+$('aPageNo').value-1])||''};
+$('aSave').onclick=()=>{const b=books[+$('aBook').value];if(!b)return;
+ const toc=$('aToc').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+  const parts=l.split('|');return{t:parts[0].trim(),p:Math.max(1,parseInt(parts[1])||1)}});
+ const pageTexts=Object.assign({},b.pageTexts||{});
+ const pn=Math.max(1,+$('aPageNo').value||1);
+ if($('aPageText').value.trim())pageTexts[pn-1]=$('aPageText').value;
+ Object.assign(b,{title:$('aTitle').value.trim()||b.title,sec:$('aSec').value,
+  pages:Math.max(1,+$('aPages').value||b.pages),desc:$('aDesc').value,toc,pageTexts});
+ adminData.over=adminData.over||{};
+ adminData.over[b.id]={title:b.title,sec:b.sec,pages:b.pages,desc:b.desc,toc:b.toc,pageTexts:b.pageTexts};
+ if(b.added){adminData.added=books.filter(x=>x.added).map(x=>({title:x.title,sec:x.sec,pages:x.pages}))}
+ persistAdmin();fillAdmin(b.id);
+ $('aMsg').textContent='সেভ হয়েছে ✓ তালিকা, search ও reader-এ এখনই দেখা যাবে।'};
+$('aNew').onclick=()=>{const b={id:books.length,sec:'অন্যান্য',title:'নতুন গ্রন্থ',pages:10,idx:99,added:true};
+ books.push(b);adminData.added=books.filter(x=>x.added).map(x=>({title:x.title,sec:x.sec,pages:x.pages}));
+ persistAdmin();fillAdmin(b.id);$('aMsg').textContent='নতুন গ্রন্থ যোগ হয়েছে — নাম, সেকশন, পাতা বসিয়ে সেভ করুন।'};
+$('aReset').onclick=()=>{const b=books[+$('aBook').value];
+ if(adminData.over)delete adminData.over[b.id];persistAdmin();
+ $('aMsg').textContent='সম্পাদনা মোছা হয়েছে। পেজ reload করলে আগের অবস্থা আসবে।'};
+
+/* pause / atlas / settings / progress */
+let visited=new Set(),readSet=new Set();
+try{visited=new Set(JSON.parse(localStorage.getItem('tripitaka-visited')||'[]'));
+readSet=new Set(JSON.parse(localStorage.getItem('tripitaka-read')||'[]'))}catch(e){}
+function saveProg(){try{localStorage.setItem('tripitaka-visited',JSON.stringify([...visited]));
+localStorage.setItem('tripitaka-read',JSON.stringify([...readSet]))}catch(e){}
+ const pct=Math.round(readSet.size/books.length*100);
+ $('progress').textContent=`ঘোরা কক্ষ ${bn(visited.size)}/৬ · পড়া গ্রন্থ ${bn(readSet.size)}/${bn(books.length)} (${bn(pct)}%)`}
+saveProg();
+$('bMenu').onclick=()=>{closeAll();$('pauseOv').classList.add('on')};
+$('pResume').onclick=closeAll;
+$('pCat').onclick=openCatalogue;
+$('pShelf').onclick=()=>$('bShelf').click();
+$('pHow').onclick=()=>{closeAll();$('howOv').classList.add('on')};
+$('pSet').onclick=()=>{closeAll();$('setOv').classList.add('on')};
+$('pAtlas').onclick=()=>openAtlas();
+$('setSpeed').onchange=e=>walkSpeed=parseFloat(e.target.value);
+$('setFont').onchange=e=>{fs=parseInt(e.target.value);renderReader&&cur&&renderReader()};
+$('setQual').onchange=e=>renderer.setPixelRatio(Math.min(devicePixelRatio,parseFloat(e.target.value)));
+const HALLS=[{name:'মূল কক্ষ',desc:'প্রবেশদ্বার ও কেন্দ্রীয় কক্ষ',go:[0,14,0]},
+{name:'বিনয়পিটক',desc:'ভিক্ষু-ভিক্ষুণীদের শীল ও সংঘের বিধি',go:[-17,-6,Math.PI/2]},
+{name:'সূত্রপিটক',desc:'বুদ্ধের দেশনা ও ধর্মকথা',go:[0,-14,0]},
+{name:'অভিধর্মপিটক',desc:'ধর্মের গভীর বিশ্লেষণ',go:[17,-6,-Math.PI/2]},
+{name:'অন্যান্য',desc:'অন্যান্য বৌদ্ধ ধর্মগ্রন্থ — অ্যাডমিন থেকে গ্রন্থ যোগ/সম্পাদনা করা যাবে',go:[0,14.5,Math.PI]}];
+let hallSel=HALLS[0];
+function openAtlas(){closeAll();$('atlasOv').classList.add('on');renderAtlas('')}
+function renderAtlas(q){const halls=HALLS.filter(h=>h.name.includes(q));
+ const cols={'মূল কক্ষ':'#c9a45c','বিনয়পিটক':'#7a2e2e','সূত্রপিটক':'#1f5c4d','অভিধর্মপিটক':'#274b73','অন্যান্য':'#6e3a5c'};
+ let svg='<svg width="250" height="250" viewBox="0 0 250 250">';
+ halls.forEach((h,i)=>{const a0=-Math.PI/2+i*(Math.PI*2/Math.max(halls.length,1)),a1=a0+Math.PI*2/Math.max(halls.length,1)-.04;
+  const R=112,r=44,cx=125,cy=125;
+  const pt=(rr,a)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];
+  const [x0,y0]=pt(R,a0),[x1,y1]=pt(R,a1),[x2,y2]=pt(r,a1),[x3,y3]=pt(r,a0);
+  svg+=`<path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${r} ${r} 0 0 0 ${x3} ${y3} Z" fill="${cols[h.name]}" opacity="${hallSel===h?1:.55}" data-hall="${h.name}" style="cursor:pointer"/>`;
+  const [tx,ty]=pt(80,(a0+a1)/2);
+  svg+=`<text x="${tx}" y="${ty}" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" style="pointer-events:none">${h.name}</text>`});
+ svg+='<circle cx="125" cy="125" r="40" fill="#fffaf0" stroke="#c9a45c" stroke-width="3"/><text x="125" y="120" text-anchor="middle" font-size="14" font-weight="900" fill="#6d1f1f">ত্রিপিটক</text><text x="125" y="140" text-anchor="middle" font-size="11" fill="#a9761f">৭৮টি গ্রন্থ</text></svg>';
+ $('atlasSvg').innerHTML=svg;
+ $('atlasSvg').querySelectorAll('[data-hall]').forEach(el=>el.onclick=()=>{hallSel=HALLS.find(h=>h.name===el.dataset.hall);renderAtlas(q)});
+ $('hallChips').innerHTML='';
+ halls.forEach(h=>{const c=document.createElement('button');c.className='hallChip'+(hallSel===h?' on':'');
+  c.textContent=h.name+(DATA[h.name]?` · ${bn(DATA[h.name].length)}টি গ্রন্থ`:'');
+  c.onclick=()=>{hallSel=h;renderAtlas(q)};$('hallChips').appendChild(c)});
+ const d=$('hallDetail');
+ d.innerHTML=`<div class="secT">${hallSel.name}</div><p style="margin:4px 0;color:#6b4a22">গ্রন্থাগার › ${hallSel.name}${DATA[hallSel.name]?` · তাকে ${bn(DATA[hallSel.name].length)}টি গ্রন্থ`:''}</p><p>${hallSel.desc}</p>`;
+ const go=document.createElement('button');go.className='bigbtn';go.textContent='এই কক্ষে যান';
+ go.onclick=()=>{closeAll();pos.set(hallSel.go[0],1.7,hallSel.go[1]);yaw=yawT=hallSel.go[2];pitch=pitchT=0;vel.set(0,0,0)};
+ d.appendChild(go)}
+$('hq').oninput=e=>renderAtlas(e.target.value.trim());
+$('atlasSimple').onclick=()=>$('bList').click();
+/* click-to-look prompt */
+setInterval(()=>{const show=entered&&!locked&&matchMedia('(pointer:fine)').matches&&!document.querySelector('.overlay.on');
+ $('lookPrompt').style.display=show?'block':'none'},400);
+</script></body></html>
